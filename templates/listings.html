@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Listings · DriveMyCar{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <p class="eyebrow">JORDAN / HISTORICAL ADS</p>
+  <h1>Find comparable cars.</h1>
+  <p>Browse asking prices from ads collected in 2024. Filter by city, make, or model.</p>
+</div>
+{% if ready %}
+<section class="panel">
+  <form class="filters" method="get">
+    {% for key, label, selected, options in [('city', 'City', city, cities), ('make', 'Make', make, makes), ('model', 'Model', model, models)] %}
+      <div>
+        <label for="{{ key }}">{{ label }}</label>
+        <select name="{{ key }}" id="{{ key }}">
+          <option value="">All {{ 'cities' if key == 'city' else key ~ 's' }}</option>
+          {% for option in options %}<option value="{{ option }}" {% if selected == option %}selected{% endif %}>{{ option if key == 'city' else option|upper }}</option>{% endfor %}
+        </select>
+      </div>
+    {% endfor %}
+    <button class="primary" type="submit">Filter listings</button>
+  </form>
+  <p class="listing-count">{{ "{:,}".format(total) }} matching ads <a href="{{ url_for('browse') }}">Clear filters</a></p>
+  {% if rows %}
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Historical asking prices">
+    <table>
+      <thead><tr><th scope="col">Vehicle</th><th scope="col">Year</th><th scope="col">City</th><th scope="col">Reported km</th><th scope="col">Asking price</th></tr></thead>
+      <tbody>
+        {% for row in rows %}<tr><td>{{ row.make|upper }} {{ row.model|upper }}</td><td>{{ row.year|int }}</td><td>{{ row.city }}</td><td>{{ row.mileage_text }}</td><td class="table-price">{{ row.price|price }}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<p class="notice">No ads match those filters. Try a different city, make, or model.</p>{% endif %}
+  {% if pages > 1 %}
+  <nav class="pagination" aria-label="Listing pages">
+    {% if page > 1 %}<a href="{{ url_for('browse', city=city, make=make, model=model, page=page-1) }}">← Previous</a>{% endif %}
+    <span>Page {{ page }} of {{ pages }}</span>
+    {% if page < pages %}<a href="{{ url_for('browse', city=city, make=make, model=model, page=page+1) }}">Next →</a>{% endif %}
+  </nav>
+  {% endif %}
+</section>
+{% else %}
+<section class="panel"><h2>Listings are generated during training</h2><p>Download cars_jordan.csv from the data source, then run <code>python train.py --data data/cars_jordan.csv</code>.</p></section>
+{% endif %}
+{% endblock %}

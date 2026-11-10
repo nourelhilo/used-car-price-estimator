@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Price Challenge · DriveMyCar{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <p class="eyebrow">FIVE STOPS / JORDAN</p>
+  <h1>Price Challenge.</h1>
+  <p>Guess each car’s original asking price. The closer you get, the lower your average miss.</p>
+</div>
+<div class="dashboard challenge-layout">
+  <section class="panel route-panel">
+    <h2>Road map</h2>
+    <ol class="route">
+      {% for stop in range(rounds) %}
+        <li {% if not finished and stop == index %}aria-current="step"{% endif %} class="{% if finished or stop < index %}passed{% endif %}">
+          <span class="checkpoint">{{ "%02d"|format(stop + 1) }}</span> Stop {{ stop + 1 }}
+          {% if finished or stop < index %}<small>Complete</small>{% elif stop == index %}<small>Current</small>{% endif %}
+        </li>
+      {% endfor %}
+    </ol>
+  </section>
+  <section class="panel game-panel">
+  {% if finished %}
+    <p class="eyebrow">FINISH LINE</p>
+    <h2>Final score</h2>
+    <p class="muted">Your average miss</p>
+    <p class="big-price">{{ player_score|price }}</p>
+    {% if model_score is not none %}
+      <p>Model’s average miss <strong>{{ model_score|price }}</strong></p>
+      <p>{% if player_score < model_score %}You beat the model on these five cars.{% elif player_score > model_score %}The model was closer across these five cars.{% else %}You tied the model.{% endif %}</p>
+    {% endif %}
+    <form method="post"><button class="primary" name="action" value="restart">Play again ↻</button></form>
+  {% else %}
+    <p class="eyebrow">ROUND {{ index + 1 }} / {{ rounds }}</p>
+    <h2>{{ car[2] }} {{ car[0]|upper }} {{ car[1]|upper }}</h2>
+    <p class="muted">Approx. {{ "{:,}".format(car[3]|round(-3)|int) }} km</p>
+    <form method="post">
+      <input type="hidden" name="round" value="{{ index }}">
+      {% if guess is none %}
+        {% if error %}<p class="notice" role="alert">{{ error }}</p>{% endif %}
+        <label for="guess">Your guess (JOD)</label>
+        <input name="guess" id="guess" type="number" min="1" max="10000000" step="1" placeholder="e.g. 12000" required>
+        <button class="primary" name="action" value="guess">Lock in guess →</button>
+      {% else %}
+        <p class="muted">Actual asking price</p>
+        <p class="big-price">{{ car[4]|price }}</p>
+        <p>Your guess {{ guess|price }} · <strong>{{ (guess-car[4])|abs|price }} away</strong></p>
+        {% if model_guess is not none %}<p>The model guessed {{ model_guess|price }}.</p>{% endif %}
+        <button class="primary" name="action" value="next">{{ "See final score" if index + 1 == rounds else "Next car" }} →</button>
+      {% endif %}
+    </form>
+  {% endif %}
+  </section>
+</div>
+{% endblock %}

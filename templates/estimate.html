@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <p class="eyebrow"><span aria-hidden="true">■</span> JORDAN USED-CAR MARKET</p>
+    <h1>What’s your<br>car <em>worth?</em></h1>
+    <p>Estimate a used car’s asking price in Jordan using make, model, year, and mileage.</p>
+  </div>
+  <img class="hero-art" src="{{ url_for('static', filename='garage.svg') }}" alt="" width="480" height="252">
+</section>
+{% if ready %}
+<div class="dashboard">
+  <section class="panel">
+    <p class="eyebrow">01 / VEHICLE DETAILS</p>
+    <h2>Build your estimate</h2>
+    {% if error %}<p class="notice" role="alert">{{ error }}</p>{% endif %}
+    <form method="post">
+      <div class="fields">
+        <div>
+          <label for="make">Make</label>
+          <div class="input-action">
+            <select name="make" id="make">
+              {% for option in makes %}<option value="{{ option }}" {% if make == option %}selected{% endif %}>{{ option|upper }}</option>{% endfor %}
+            </select>
+            <button class="secondary" name="action" value="models" formnovalidate>Load models</button>
+          </div>
+        </div>
+        <div>
+          <label for="model">Model</label>
+          <select name="model" id="model">
+            {% for option in models %}<option value="{{ option }}" {% if model == option %}selected{% endif %}>{{ option|upper }}</option>{% endfor %}
+          </select>
+        </div>
+        <div>
+          <label for="year">Model year</label>
+          <input name="year" id="year" type="number" min="{{ min_year }}" max="{{ max_year }}" step="1" value="{{ year }}" required>
+        </div>
+        <div>
+          <label for="mileage">Mileage <span class="muted">/ km</span></label>
+          <input name="mileage" id="mileage" type="number" min="0" step="1" value="{{ mileage }}" required>
+        </div>
+      </div>
+      <details {% if currency != "JOD" or manual_rate %}open{% endif %}>
+        <summary>Display currency <span class="muted">· {{ currency or 'JOD' }}</span></summary>
+        <div class="fields">
+          <div>
+            <label for="currency">Currency code</label>
+            <input name="currency" id="currency" maxlength="3" value="{{ currency }}" placeholder="JOD">
+          </div>
+          <div>
+            <label for="manual-rate">Manual rate (optional)</label>
+            <input name="manual_rate" id="manual-rate" type="number" min="0" step="any" value="{{ manual_rate }}" placeholder="Units per 1 JOD">
+          </div>
+        </div>
+      </details>
+      <button class="primary" name="action" value="estimate">Estimate price <span aria-hidden="true">→</span></button>
+    </form>
+  </section>
+  <section class="panel result-panel" aria-label="Price estimate">
+    <p class="eyebrow">02 / ASKING PRICE</p>
+    {% if quote is not none %}
+      <h2>{{ year }} {{ make|upper }} {{ model|upper }}</h2>
+      <p class="big-price">{{ quote|price(quote_currency) }}</p>
+      {% if conversion %}<p class="muted">{{ price_jod|price }} · {{ conversion }}</p>{% endif %}
+    {% else %}
+      <h2>Your estimate</h2>
+      <p class="big-price muted">JOD —</p>
+      <p class="muted">The estimate appears here after you submit the car details.</p>
+    {% endif %}
+    {% for warning in warnings %}<p class="notice">{{ warning }}</p>{% endfor %}
+    <p class="snapshot">Based on ads collected in 2024.</p>
+    <a href="{{ url_for('browse', make=make, model=model) }}">Browse matching ads <span aria-hidden="true">→</span></a>
+  </section>
+</div>
+{% else %}
+<section class="panel"><h2>Train the Jordan model</h2><p>Download the CSV from the data source, then run:</p><pre>python train.py --data data/cars_jordan.csv</pre></section>
+{% endif %}
+{% endblock %}

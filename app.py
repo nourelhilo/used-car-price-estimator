@@ -1,27 +1,48 @@
-"""The DriveMyCar price estimator and price challenge."""
+"""DriveMyCar's Flask frontend for the Jordanian used-car market."""
 
+from datetime import date
+from functools import lru_cache
 import json
 import math
+import os
 import re
+import secrets
 from urllib.request import urlopen
 
+from flask import Flask, redirect, render_template, request, session, url_for
 import joblib
 import pandas as pd
-import streamlit as st
 
-from config import MAX_YEAR, MIN_YEAR, MODEL_PATH
-from game import show_challenge
+from config import FEATURES, MAX_YEAR, MIN_YEAR, MODEL_PATH, SOURCE_URL
+from game import LISTINGS, average_miss
 
-
-@st.cache_resource
-def load_model(path, modified_ns):
-    # The modification time makes Streamlit reload the model after training.
-    return joblib.load(path)
+app = Flask(__name__)
+app.secret_key = os.environ.get("DRIVEMYCAR_SECRET_KEY") or secrets.token_hex(32)
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 
 
-@st.cache_data(ttl=3600, show_spinner=False)
-def exchange_rate(currency):
-    url = f"https://api.frankfurter.dev/v2/rate/gbp/{currency.lower()}"
+@app.context_processor
+def source_context():
+    return {"source_url": SOURCE_URL}
+
+
+@app.template_filter("price")
+def format_price(amount, currency="JOD"):
+    return f"{currency} {amount:,.2f}"
+
+
+@lru_cache(maxsize=1)
+def load_model(modified_ns):
+    return joblib.load(MODEL_PATH)
+
+
+def get_bundle():
+    return load_model(MODEL_PATH.stat().st_mtime_ns) if MODEL_PATH.is_file() else None
+
+
+@lru_cache(maxsize=64)
+def exchange_rate(currency, requested_on):
+    url = f"https://api.frankfurter.dev/v2/rate/jod/{currency.lower()}"
     with urlopen(url, timeout=5) as response:
         data = json.load(response)
     rate = float(data["rate"])
@@ -30,84 +51,161 @@ def exchange_rate(currency):
     return rate, data["date"]
 
 
-def show_estimator(bundle):
+def predict(bundle, make, model, year, mileage):
+    car = pd.DataFrame([[make, model, year, mileage]], columns=FEATURES)
+    return float(bundle["pipeline"].predict(car)[0])
+
+
+@app.route("/", methods=["GET", "POST"])
+def estimator():
+    bundle = get_bundle()
     if bundle is None:
-        st.error("The saved model is missing. Extract the dataset into data/uk-used-cars, then run the training command.")
-        st.code("python train.py --data data/uk-used-cars", language="bash")
-        return
+        return render_template("estimate.html", ready=False)
 
-    models_by_make = bundle["models_by_make"]
-    ranges = bundle["ranges"]
-    make = st.selectbox("Make", sorted(models_by_make), format_func=str.upper)
-    model = st.selectbox("Model", models_by_make[make], format_func=str.upper, key=f"model-{make}")
+    choices = bundle["models_by_make"]
+    makes = sorted(choices)
+    default_make = "toyota" if "toyota" in choices else makes[0]
+    submitted_make = request.form.get("make", default_make)
+    make = submitted_make if submitted_make in choices else default_make
+    models = choices[make]
+    default_model = "prius" if "prius" in models else models[0]
+    submitted_model = request.form.get("model", default_model)
+    model = submitted_model if submitted_model in models else default_model
+    year = request.form.get("year", bundle["default_year"])
+    mileage = request.form.get("mileage", 100_000)
+    currency = request.form.get("currency", "JOD").strip().upper()
+    manual_rate = request.form.get("manual_rate", "").strip()
+    error = None
+    warnings = []
+    quote = None
+    price_jod = None
+    conversion = None
+    quote_currency = "JOD"
 
-    with st.form("estimate"):
-        year = st.number_input(
-            "Model year", min_value=MIN_YEAR, max_value=MAX_YEAR,
-            value=bundle["default_year"], step=1,
-        )
-        mileage = st.number_input("Mileage (miles)", min_value=0, value=40_000, step=1_000)
-        currency = st.text_input("Display currency (e.g. GBP, USD, EUR, JOD)", value="GBP")
-        manual_rate = st.number_input(
-            "Manual exchange rate (optional)", min_value=0.0, value=None, format="%.6f",
-            help="Enter how many units of your chosen currency equal £1. Leave blank for an automatic rate.",
-        )
-        submitted = st.form_submit_button("Estimate price")
-
-    if submitted:
-        currency = currency.strip().upper()
-        if not re.fullmatch(r"[A-Z]{3}", currency):
-            st.error("Enter a three-letter currency code, such as GBP or USD.")
-            st.stop()
-        if currency != "GBP" and manual_rate is not None and (not math.isfinite(manual_rate) or manual_rate <= 0):
-            st.error("The manual exchange rate must be greater than zero.")
-            st.stop()
-
-        for label, value, field in [("Year", year, "year"), ("Mileage", mileage, "mileage")]:
-            low, high = ranges[field]
-            if not low <= value <= high:
-                bounds = f"{low:.0f} to {high:.0f}" if field == "year" else f"{low:,.0f} to {high:,.0f} miles"
-                st.warning(f"{label} is outside the training range ({bounds}).")
-
-        car = pd.DataFrame([{"make": make, "model": model, "year": year, "mileage": mileage}])
-        price_gbp = float(bundle["pipeline"].predict(car)[0])
-        if not math.isfinite(price_gbp) or price_gbp <= 0:
-            st.warning("The model did not produce a valid asking price for these inputs.")
-            st.stop()
-
-        price_label = "Estimated asking price"
-        if currency == "GBP":
-            st.metric(price_label, f"£{price_gbp:,.2f}")
-        else:
-            if manual_rate is None:
+    if request.form.get("action") == "estimate":
+        try:
+            if submitted_make not in choices:
+                raise ValueError("Choose a make from the available options.")
+            if submitted_model not in models:
+                raise ValueError("Load the models for your selected make, then pick a model.")
+            year, mileage = int(year), int(mileage)
+            if not MIN_YEAR <= year <= MAX_YEAR or mileage < 0:
+                raise ValueError(f"Enter a year from {MIN_YEAR} to {MAX_YEAR} and mileage of zero or more.")
+            if not re.fullmatch(r"[A-Z]{3}", currency):
+                raise ValueError("Enter a three-letter display currency such as JOD or USD.")
+            rate = float(manual_rate) if manual_rate and currency != "JOD" else None
+            if rate is not None and (not math.isfinite(rate) or rate <= 0):
+                raise ValueError("The manual exchange rate must be greater than zero.")
+            for field, value, label in [("year", year, "Model year"), ("mileage", mileage, "Mileage")]:
+                low, high = bundle["ranges"][field]
+                if not low <= value <= high:
+                    bounds = f"{low:.0f}–{high:.0f}" if field == "year" else f"{low:,.0f}–{high:,.0f} km"
+                    warnings.append(f"{label} is outside the training range ({bounds}).")
+            price_jod = predict(bundle, make, model, year, mileage)
+            if not math.isfinite(price_jod) or price_jod <= 0:
+                raise ValueError("The model did not produce a valid asking price for those inputs.")
+            quote = price_jod
+            if currency != "JOD":
                 try:
-                    rate, rate_date = exchange_rate(currency)
+                    if rate is None:
+                        rate, rate_date = exchange_rate(currency, date.today())
+                        conversion = f"Frankfurter reference rate · {rate_date}"
+                    else:
+                        conversion = "Manual exchange rate"
+                    converted = price_jod * rate
+                    if not math.isfinite(converted):
+                        raise ValueError("Exchange rate is too large")
+                    quote, quote_currency = converted, currency
                 except (OSError, ValueError, KeyError, TypeError):
-                    st.warning("The automatic rate is unavailable. Enter a manual exchange rate to convert this estimate.")
-                    st.metric(price_label, f"£{price_gbp:,.2f}")
-                    st.stop()
-                rate_source = f"Frankfurter reference rate dated {rate_date}"
-            else:
-                rate = manual_rate
-                rate_source = "Manual exchange rate"
-            converted_price = price_gbp * rate
-            if not math.isfinite(converted_price):
-                st.error("The exchange rate is too large.")
-                st.stop()
-            st.metric(price_label, f"{currency} {converted_price:,.2f}")
-            st.caption(f"UK estimate £{price_gbp:,.2f} · {rate_source} · £1 = {rate:g} {currency}")
+                    warnings.append("Conversion is unavailable. Enter a valid manual rate to convert the JOD estimate.")
+                    conversion = None
+        except (ValueError, OverflowError) as exc:
+            error = str(exc)
+
+    return render_template(
+        "estimate.html", ready=True, makes=makes, make=make, models=models, model=model,
+        year=year, mileage=mileage, min_year=MIN_YEAR, max_year=MAX_YEAR,
+        currency=currency, manual_rate=manual_rate, error=error, warnings=warnings,
+        quote=quote, quote_currency=quote_currency, price_jod=price_jod, conversion=conversion,
+    )
 
 
-st.set_page_config(page_title="DriveMyCar")
-st.title("DriveMyCar")
-st.write("Estimate a UK used-car asking price using a model trained on historical listings.")
-mode = st.radio("Mode", ["Price estimator", "Price challenge"], horizontal=True)
+@app.get("/listings")
+def browse():
+    bundle = get_bundle()
+    if bundle is None:
+        return render_template("listings.html", ready=False)
+    rows = bundle["listings"]
+    cities = sorted(rows["city"].dropna().unique())
+    city = request.args.get("city", "")
+    if city:
+        rows = rows.loc[rows["city"].eq(city)]
+    makes = sorted(rows["make"].unique())
+    make = request.args.get("make", "")
+    if make:
+        rows = rows.loc[rows["make"].eq(make)]
+    models = sorted(rows["model"].unique())
+    model = request.args.get("model", "")
+    if model:
+        rows = rows.loc[rows["model"].eq(model)]
+    total = len(rows)
+    page_size = 20
+    pages = max(1, math.ceil(total / page_size))
+    page = min(pages, max(1, request.args.get("page", 1, type=int)))
+    start = (page - 1) * page_size
+    cards = rows.iloc[start:start + page_size].copy()
+    cards["city"] = cards["city"].fillna("Unspecified")
+    cards["mileage_text"] = cards["mileage_text"].fillna(cards["mileage"].map("{:,.0f}".format))
+    return render_template(
+        "listings.html", ready=True, rows=cards.to_dict("records"), total=total, page=page,
+        pages=pages, cities=cities, city=city, makes=makes, make=make, models=models, model=model,
+    )
 
-bundle = None
-if MODEL_PATH.is_file():
-    bundle = load_model(MODEL_PATH, MODEL_PATH.stat().st_mtime_ns)
 
-if mode == "Price challenge":
-    show_challenge(bundle["pipeline"] if bundle is not None else None)
-else:
-    show_estimator(bundle)
+@app.route("/challenge", methods=["GET", "POST"])
+def challenge():
+    guesses = session.get("guesses", [])
+    index = session.get("challenge_index", 0)
+    rounds = len(LISTINGS)
+    error = None
+    if request.method == "POST":
+        action = request.form.get("action")
+        submitted_round = request.form.get("round", type=int)
+        if action == "restart":
+            session.pop("guesses", None)
+            session.pop("challenge_index", None)
+            return redirect(url_for("challenge"))
+        if submitted_round == index and index < rounds:
+            if action == "guess" and len(guesses) == index:
+                guess = request.form.get("guess", type=int)
+                if guess is None or not 0 < guess <= 10_000_000:
+                    error = "Enter a whole-dinar guess from 1 to 10,000,000."
+                else:
+                    session["guesses"] = [*guesses, guess]
+                    return redirect(url_for("challenge"))
+            elif action == "next" and len(guesses) > index:
+                session["challenge_index"] = index + 1
+                return redirect(url_for("challenge"))
+
+    bundle = get_bundle()
+    if index == rounds:
+        model_score = None
+        if bundle is not None:
+            estimates = [predict(bundle, *car[:4]) for car in LISTINGS]
+            model_score = average_miss(estimates)
+        return render_template(
+            "challenge.html", finished=True, rounds=rounds,
+            player_score=average_miss(guesses), model_score=model_score,
+        )
+
+    car = LISTINGS[index]
+    guess = guesses[index] if index < len(guesses) else None
+    model_guess = predict(bundle, *car[:4]) if guess is not None and bundle is not None else None
+    return render_template(
+        "challenge.html", finished=False, index=index, rounds=rounds, car=car, guess=guess,
+        model_guess=model_guess, error=error,
+    )
+
+
+if __name__ == "__main__":
+    app.run(host="127.0.0.1", port=8502)
