@@ -1,11 +1,11 @@
 """Five real listings from the Jordan model's original held-out split."""
 
 LISTINGS = [
-    ("hyundai", "avante", 2017, 14_999, 11_000),
-    ("toyota", "prius", 2014, 114_999, 7_500),
-    ("kia", "niro", 2020, 74_999, 16_500),
-    ("bmw", "3 series", 2016, 94_999, 10_500),
-    ("tesla", "model 3", 2021, 54_999, 17_990),
+    ("hyundai", "avante limited", 2019, 134_999.5, 12_300),
+    ("toyota", "prius limited", 2018, 84_999.5, 12_800),
+    ("kia", "niro sx touring", 2020, 5_499.5, 15_900),
+    ("bmw", "7 series 730", 2016, 134_999.5, 8_900),
+    ("tesla", "model 3 standard", 2022, 54_999.5, 18_800),
 ]
 
 

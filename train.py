@@ -1,6 +1,7 @@
 """Train and evaluate a Jordanian used-car asking-price estimator."""
 
 import argparse
+from hashlib import file_digest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -17,7 +18,7 @@ from sklearn.model_selection import KFold, cross_val_score, train_test_split
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
-from config import FEATURES, MAX_YEAR, MIN_YEAR, MODEL_PATH, PROJECT_DIR
+from config import FEATURES, JUCARS_SOURCE, MARKET_2026_SOURCE, MAX_YEAR, MIN_YEAR, MODEL_PATH, PROJECT_DIR
 
 matplotlib.use("Agg")  # Save plots without opening a window.
 import matplotlib.pyplot as plt
@@ -30,10 +31,36 @@ REQUIRED = FEATURES + [TARGET]
 RESULTS_DIR = PROJECT_DIR / "results"
 MIN_PRICE = 1_000
 MAX_PRICE = 200_000
+SOURCE_BY_HASH = {
+    "d0099b330027bbf1c380307c75c72520ef3c4be8784880d0a9845c79e3d00d0a": JUCARS_SOURCE,
+    "0e47205f41ed5d1b46baa5dd74f4645893c53230447633726052486abc43d230": MARKET_2026_SOURCE,
+}
+
+
+def normalize_market_export(raw):
+    """Turn the published 2026 export into our standard input columns."""
+    raw = raw.copy()
+    title = raw["model"].astype("string").str.strip()
+    split = title.str.extract(r"(?i)^(land rover|great wall|dong feng|mercedes benz|\S+)\s+(.+)$")
+    raw["make"] = split[0].replace({"Mercedes-Benz": "Mercedes Benz", "Nita": "Neta"})
+    raw["model"] = split[1]
+    raw["city"] = raw["location"].astype("string").str.split(",", n=1).str[0]
+    raw["price"] = raw["price"].astype("string").str.replace(r"(?i)\s+jod\s*$", "", regex=True)
+
+    # Ranges use their midpoint. Open-ended ranges use their lower bound.
+    mileage = raw["mileage"].astype("string").str.strip().str.replace(r"(?i)\s*km$", "", regex=True)
+    raw["mileage_text"] = mileage
+    numbers = mileage.str.replace(",", "", regex=False).str.extract(r"^\+?(\d+)(?:\s*[-–]\s*(\d+))?$")
+    low = pd.to_numeric(numbers[0], errors="coerce")
+    high = pd.to_numeric(numbers[1], errors="coerce").fillna(low)
+    raw["mileage"] = ((low + high) / 2).where(high >= low)
+    return raw
 
 
 def clean_listings(raw):
     raw = raw.rename(columns=lambda name: name.strip().casefold())
+    if "make" not in raw and {"model", "location", "mileage", "price"}.issubset(raw.columns):
+        raw = normalize_market_export(raw)
     raw = raw.rename(columns={"mileage_km": "mileage", "price_value_jod": TARGET})
     missing = sorted(set(REQUIRED) - set(raw.columns))
     if missing:
@@ -46,6 +73,8 @@ def clean_listings(raw):
     cars["mileage_text"] = used.get("mileage_text", pd.Series(pd.NA, index=used.index, dtype="string"))
     cars["city"] = cars["city"].astype("string").str.strip().replace("", pd.NA)
     cars["mileage_text"] = cars["mileage_text"].astype("string").str.strip()
+    if "listing_date" in used:
+        cars["listing_date"] = pd.to_datetime(used["listing_date"], format="%Y-%m-%d", errors="coerce")
 
     for column in ["make", "model"]:
         cars[column] = (
@@ -143,6 +172,16 @@ def train(data_path):
     if len(cars) < 20:
         raise ValueError("At least 20 valid, distinct listings are needed for this project.")
 
+    with data_path.open("rb") as source_file:
+        source = SOURCE_BY_HASH.get(file_digest(source_file, "sha256").hexdigest())
+    if source is None:
+        period = "Listing dates are unavailable."
+        if "listing_date" in cars:
+            dates = cars["listing_date"].dropna()
+            if not dates.empty:
+                period = f"Dated ads span {dates.min():%d %b %Y} to {dates.max():%d %b %Y}."
+        source = {"name": "Local Jordan listing CSV", "url": None, "period": period}
+
     X_train, X_test, y_train, y_test = train_test_split(
         cars[FEATURES], cars[TARGET], test_size=0.2, random_state=SEED,
     )
@@ -184,6 +223,7 @@ def train(data_path):
 
     lines = [
         "# DriveMyCar Jordan results", "",
+        f"{source['name']} · {source['period']}", "",
         f"Loaded **{len(raw):,}** listings and kept **{len(cars):,}** across **{cars['make'].nunique()}** makes.",
         f"Cleaning removed **{removed['condition']:,}** without a used label, **{removed['invalid']:,}**",
         f"for invalid or missing fields, **{removed['price']:,}** outside the price range, and",
@@ -234,6 +274,7 @@ def train(data_path):
         "ranges": {col: (X_train[col].min(), X_train[col].max()) for col in ["year", "mileage"]},
         "default_year": int(X_train["year"].median()),
         "listings": cars,
+        "source": source,
     }
     with TemporaryDirectory(dir=PROJECT_DIR) as temp_dir:
         temp_model = Path(temp_dir) / MODEL_PATH.name
@@ -244,7 +285,7 @@ def train(data_path):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--data", type=Path, required=True, help="Path to cars_jordan.csv")
+    parser.add_argument("--data", type=Path, required=True, help="Path to a Jordan listings CSV")
     args = parser.parse_args()
     try:
         train(args.data)

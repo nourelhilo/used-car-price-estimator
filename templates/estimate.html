@@ -1,20 +1,29 @@
 {% extends "base.html" %}
 {% block content %}
-<section class="hero">
-  <div class="hero-copy">
-    <p class="eyebrow"><span aria-hidden="true">■</span> JORDAN USED-CAR MARKET</p>
-    <h1>What’s your<br>car <em>worth?</em></h1>
-    <p>Estimate a used car’s asking price in Jordan using make, model, year, and mileage.</p>
+<section class="hero" aria-labelledby="arcade-title">
+  <div class="hud" aria-hidden="true">
+    <div><span class="hud-heart">♥</span> <span class="hud-bar"><i></i><i></i><i></i><i></i></span></div>
+    <span>JOD</span>
   </div>
-  <img class="hero-art" src="{{ url_for('static', filename='garage.svg') }}" alt="" width="480" height="252">
+  <div class="title-screen">
+    <div class="dialog">
+      <p class="eyebrow">JORDAN USED-CAR MARKET</p>
+      <h1 id="arcade-title">DriveMyCar</h1>
+      <p>What’s your car worth?</p>
+    </div>
+    <div class="arcade-actions">
+      <a class="arcade-button" href="#garage">▶ START ESTIMATE</a>
+      <a class="arcade-button arcade-button-alt" href="{{ url_for('challenge') }}">PRICE CHALLENGE</a>
+    </div>
+  </div>
 </section>
 {% if ready %}
-<div class="dashboard">
+<div class="dashboard garage{% if quote is not none %} has-quote{% endif %}" id="garage">
   <section class="panel">
-    <p class="eyebrow">01 / VEHICLE DETAILS</p>
     <h2>Build your estimate</h2>
+    <p class="muted">Choose your car and enter its year and mileage.</p>
     {% if error %}<p class="notice" role="alert">{{ error }}</p>{% endif %}
-    <form method="post">
+    <form method="post" action="{{ url_for('estimator') }}#garage">
       <div class="fields">
         <div>
           <label for="make">Make</label>
@@ -56,8 +65,7 @@
       <button class="primary" name="action" value="estimate">Estimate price <span aria-hidden="true">→</span></button>
     </form>
   </section>
-  <section class="panel result-panel" aria-label="Price estimate">
-    <p class="eyebrow">02 / ASKING PRICE</p>
+  <section class="panel result-panel" id="quote" aria-label="Price estimate">
     {% if quote is not none %}
       <h2>{{ year }} {{ make|upper }} {{ model|upper }}</h2>
       <p class="big-price">{{ quote|price(quote_currency) }}</p>
@@ -68,11 +76,11 @@
       <p class="muted">The estimate appears here after you submit the car details.</p>
     {% endif %}
     {% for warning in warnings %}<p class="notice">{{ warning }}</p>{% endfor %}
-    <p class="snapshot">Based on ads collected in 2024.</p>
+    <p class="snapshot">{{ dataset.period }}</p>
     <a href="{{ url_for('browse', make=make, model=model) }}">Browse matching ads <span aria-hidden="true">→</span></a>
   </section>
 </div>
 {% else %}
-<section class="panel"><h2>Train the Jordan model</h2><p>Download the CSV from the data source, then run:</p><pre>python train.py --data data/cars_jordan.csv</pre></section>
+<section class="panel garage" id="garage"><h2>Train the Jordan model</h2><p>Download the CSV from the data source, then run this command.</p><pre>python train.py --data data/cars.csv</pre></section>
 {% endif %}
 {% endblock %}

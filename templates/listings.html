@@ -2,12 +2,19 @@
 {% block title %}Listings · DriveMyCar{% endblock %}
 {% block content %}
 <div class="page-heading">
-  <p class="eyebrow">JORDAN / HISTORICAL ADS</p>
-  <h1>Find comparable cars.</h1>
-  <p>Browse asking prices from ads collected in 2024. Filter by city, make, or model.</p>
+  <h1>Find used cars in Jordan</h1>
 </div>
+<section class="panel marketplace">
+  <h2>Cars currently for sale</h2>
+  <div class="market-links">
+    <a class="arcade-button" href="https://jo.opensooq.com/en/cars/cars-for-sale/used-cars">OpenSooq ↗</a>
+    <a class="arcade-button arcade-button-alt" href="https://dooz.com/en/cars-for-sale">Dooz ↗</a>
+  </div>
+</section>
 {% if ready %}
 <section class="panel">
+  <h2>Compare asking prices</h2>
+  <p class="muted">{{ dataset.period }}</p>
   <form class="filters" method="get">
     {% for key, label, selected, options in [('city', 'City', city, cities), ('make', 'Make', make, makes), ('model', 'Model', model, models)] %}
       <div>
@@ -24,9 +31,9 @@
   {% if rows %}
   <div class="table-wrap" tabindex="0" role="region" aria-label="Historical asking prices">
     <table>
-      <thead><tr><th scope="col">Vehicle</th><th scope="col">Year</th><th scope="col">City</th><th scope="col">Reported km</th><th scope="col">Asking price</th></tr></thead>
+      <thead><tr><th scope="col">Vehicle</th><th scope="col">Year</th><th scope="col">City</th><th scope="col">Reported km</th>{% if has_dates %}<th scope="col">Listed</th>{% endif %}<th scope="col">Asking price</th></tr></thead>
       <tbody>
-        {% for row in rows %}<tr><td>{{ row.make|upper }} {{ row.model|upper }}</td><td>{{ row.year|int }}</td><td>{{ row.city }}</td><td>{{ row.mileage_text }}</td><td class="table-price">{{ row.price|price }}</td></tr>{% endfor %}
+        {% for row in rows %}<tr><td>{{ row.make|upper }} {{ row.model|upper }}</td><td>{{ row.year|int }}</td><td>{{ row.city }}</td><td>{{ row.mileage_text }}</td>{% if has_dates %}<td>{{ row.listing_date }}</td>{% endif %}<td class="table-price">{{ row.price|price }}</td></tr>{% endfor %}
       </tbody>
     </table>
   </div>
@@ -40,6 +47,6 @@
   {% endif %}
 </section>
 {% else %}
-<section class="panel"><h2>Listings are generated during training</h2><p>Download cars_jordan.csv from the data source, then run <code>python train.py --data data/cars_jordan.csv</code>.</p></section>
+<section class="panel"><h2>Listings are generated during training</h2><p>Download cars.csv from the data source, then run <code>python train.py --data data/cars.csv</code>.</p></section>
 {% endif %}
 {% endblock %}

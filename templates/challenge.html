@@ -2,23 +2,22 @@
 {% block title %}Price Challenge · DriveMyCar{% endblock %}
 {% block content %}
 <div class="page-heading">
-  <p class="eyebrow">FIVE STOPS / JORDAN</p>
-  <h1>Price Challenge.</h1>
+  <h1>Price Challenge</h1>
   <p>Guess each car’s original asking price. The closer you get, the lower your average miss.</p>
 </div>
 <div class="dashboard challenge-layout">
-  <section class="panel route-panel">
-    <h2>Road map</h2>
-    <ol class="route">
+  <section class="route-panel" aria-labelledby="road-map">
+    <h2 id="road-map">Road map</h2>
+    <ol class="route" aria-label="Five challenge stops">
       {% for stop in range(rounds) %}
-        <li {% if not finished and stop == index %}aria-current="step"{% endif %} class="{% if finished or stop < index %}passed{% endif %}">
-          <span class="checkpoint">{{ "%02d"|format(stop + 1) }}</span> Stop {{ stop + 1 }}
-          {% if finished or stop < index %}<small>Complete</small>{% elif stop == index %}<small>Current</small>{% endif %}
+        <li {% if not finished and stop == index %}aria-current="step"{% endif %} class="stop stop-{{ stop + 1 }}{% if finished or stop < index %} passed{% endif %}">
+          <span class="pin" aria-hidden="true"></span>
+          <span class="checkpoint">Stop {{ stop + 1 }}{% if finished or stop < index %} <span aria-label="Complete">✓</span>{% endif %}</span>
         </li>
       {% endfor %}
     </ol>
   </section>
-  <section class="panel game-panel">
+  <section class="panel game-panel" id="game">
   {% if finished %}
     <p class="eyebrow">FINISH LINE</p>
     <h2>Final score</h2>

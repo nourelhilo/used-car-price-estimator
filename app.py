@@ -13,7 +13,7 @@ from flask import Flask, redirect, render_template, request, session, url_for
 import joblib
 import pandas as pd
 
-from config import FEATURES, MAX_YEAR, MIN_YEAR, MODEL_PATH, SOURCE_URL
+from config import FEATURES, JUCARS_SOURCE, MARKET_2026_SOURCE, MAX_YEAR, MIN_YEAR, MODEL_PATH
 from game import LISTINGS, average_miss
 
 app = Flask(__name__)
@@ -23,7 +23,8 @@ app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 
 @app.context_processor
 def source_context():
-    return {"source_url": SOURCE_URL}
+    bundle = get_bundle()
+    return {"dataset": bundle.get("source", JUCARS_SOURCE) if bundle is not None else MARKET_2026_SOURCE}
 
 
 @app.template_filter("price")
@@ -68,7 +69,7 @@ def estimator():
     submitted_make = request.form.get("make", default_make)
     make = submitted_make if submitted_make in choices else default_make
     models = choices[make]
-    default_model = "prius" if "prius" in models else models[0]
+    default_model = next((name for name in models if name.split()[0] == "prius"), models[0])
     submitted_model = request.form.get("model", default_model)
     model = submitted_model if submitted_model in models else default_model
     year = request.form.get("year", bundle["default_year"])
@@ -156,9 +157,13 @@ def browse():
     cards = rows.iloc[start:start + page_size].copy()
     cards["city"] = cards["city"].fillna("Unspecified")
     cards["mileage_text"] = cards["mileage_text"].fillna(cards["mileage"].map("{:,.0f}".format))
+    has_dates = "listing_date" in cards
+    if has_dates:
+        cards["listing_date"] = cards["listing_date"].dt.strftime("%d %b %Y").fillna("—")
     return render_template(
         "listings.html", ready=True, rows=cards.to_dict("records"), total=total, page=page,
         pages=pages, cities=cities, city=city, makes=makes, make=make, models=models, model=model,
+        has_dates=has_dates,
     )
 
 
@@ -174,7 +179,7 @@ def challenge():
         if action == "restart":
             session.pop("guesses", None)
             session.pop("challenge_index", None)
-            return redirect(url_for("challenge"))
+            return redirect(url_for("challenge", _anchor="game"))
         if submitted_round == index and index < rounds:
             if action == "guess" and len(guesses) == index:
                 guess = request.form.get("guess", type=int)
@@ -182,10 +187,10 @@ def challenge():
                     error = "Enter a whole-dinar guess from 1 to 10,000,000."
                 else:
                     session["guesses"] = [*guesses, guess]
-                    return redirect(url_for("challenge"))
+                    return redirect(url_for("challenge", _anchor="game"))
             elif action == "next" and len(guesses) > index:
                 session["challenge_index"] = index + 1
-                return redirect(url_for("challenge"))
+                return redirect(url_for("challenge", _anchor="game"))
 
     bundle = get_bundle()
     if index == rounds:
