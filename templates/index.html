@@ -88,47 +88,50 @@
         font-size: 1.15rem; font-weight: 600; cursor: pointer; transition: background .15s; }
   .go:hover { background: var(--go-dark); }
 
-  /* ---------- dashboard panel ---------- */
-  .dash { position: relative; border-radius: var(--r-lg); overflow: hidden; min-height: 680px; color: #fff;
-          background: var(--night); isolation: isolate; }
-  .dash > svg.scene { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
-  .year-big { position: absolute; left: 30px; top: 18px; font-size: 5.6rem; font-weight: 300; line-height: 1; letter-spacing: -.04em; }
-  .model-name { position: absolute; left: 34px; top: 116px; font-size: 1.05rem; font-weight: 500; opacity: .92; max-width: 55%; }
-  .gauge { position: absolute; right: 24px; top: 22px; width: 160px; height: 160px; border-radius: 50%;
-           background: rgba(56, 102, 82, .85); display: grid; place-items: center; text-align: center;
-           box-shadow: 0 0 0 1px rgba(255,255,255,.08) inset; }
-  .gauge svg { position: absolute; inset: 0; transform: rotate(135deg); }
-  .gauge b { display: block; font-size: .7rem; letter-spacing: .1em; font-weight: 600; opacity: .75; }
-  .gauge span { font-size: .82rem; font-weight: 500; }
-  .bubbles { position: absolute; inset: 210px 0 210px 0; }
-  .bubble { position: absolute; width: 96px; height: 96px; border-radius: 50%; display: grid; place-items: center;
-            text-align: center; background: rgba(255,255,255,.12); backdrop-filter: blur(6px);
-            border: 1.5px solid rgba(255,255,255,.45); color: #fff; font-weight: 700; font-size: 1.15rem; line-height: 1.05;
-            animation: float 6s ease-in-out infinite; }
-  .bubble small { display: block; font-size: .62rem; font-weight: 500; opacity: .8; margin-top: 3px; }
-  .bubble.warn { width: 128px; height: 128px; background: rgba(255,255,255,.55); color: #8e2f2f;
-                 border: 1.5px solid rgba(142,47,47,.6); font-size: .85rem; padding: 12px; font-weight: 600; }
-  .bubble.warn em { display: inline-block; margin-top: 4px; background: #8e2f2f; color: #fff; font-style: normal;
-                    font-size: .62rem; letter-spacing: .08em; padding: 2px 8px; border-radius: 99px; }
-  @keyframes float { 50% { transform: translateY(-8px); } }
-  .price-big { position: absolute; left: 30px; bottom: 54px; font-size: 4.6rem; font-weight: 600; line-height: 1; letter-spacing: -.03em; }
-  .price-big span { font-size: 1.6rem; font-weight: 500; margin-left: 4px; }
-  .range-line { position: absolute; left: 34px; right: 120px; bottom: 26px; font-size: .9rem; opacity: .9; }
-  .flip { position: absolute; right: 24px; bottom: 24px; width: 74px; height: 74px; border-radius: 20px; border: 0;
-          background: rgba(90, 110, 30, .75); color: #fff; cursor: pointer; display: grid; place-items: center; }
-  .flip svg { width: 26px; height: 26px; }
-  .flip:hover { background: rgba(110, 135, 35, .9); }
-  .sheet { position: absolute; left: 18px; right: 18px; bottom: 170px; background: rgba(255,255,255,.94); color: var(--ink);
-           border-radius: 24px; padding: 18px 20px; transform: translateY(20px); opacity: 0; pointer-events: none;
-           transition: .2s; }
-  .sheet.open { transform: none; opacity: 1; pointer-events: auto; }
-  .sheet h3 { margin: 0 0 8px; font-size: 1rem; }
-  .sheet table { width: 100%; border-collapse: collapse; font-size: .88rem; }
-  .sheet td { padding: 7px 4px; border-top: 1px solid #ecece6; }
-  .sheet td:last-child { text-align: right; font-weight: 600; white-space: nowrap; }
-  .sheet p { margin: 10px 0 0; font-size: .75rem; color: var(--muted); }
-  .empty { position: absolute; inset: auto 30px 70px; font-size: 1.1rem; opacity: .85; }
-  .loading .price-big, .loading .gauge { opacity: .55; transition: opacity .2s; }
+  /* ---------- result card ---------- */
+  .dash { background: var(--tile); border-radius: var(--r-lg); padding: 30px 32px; display: flex;
+          flex-direction: column; gap: 22px; min-width: 0; }
+  .eyebrow { margin: 0; font-size: .85rem; color: var(--muted); font-weight: 500; }
+  .car-title { margin: 2px 0 0; font-size: 1.5rem; font-weight: 600; letter-spacing: -.01em; }
+  .car-sub { margin: 2px 0 0; color: var(--muted); font-size: .9rem; }
+  .price-big { margin: 0; font-size: clamp(3rem, 6vw, 4.4rem); font-weight: 700; line-height: 1; letter-spacing: -.035em; }
+  .price-big span { font-size: 1.4rem; font-weight: 600; margin-left: 6px; color: var(--muted); letter-spacing: 0; }
+  .range-line { margin: 10px 0 0; font-size: 1rem; }
+  .range-line strong { white-space: nowrap; }
+
+  .strip { position: relative; height: 92px; margin: 4px 6px 0; }
+  .strip .axis { position: absolute; left: 0; right: 0; top: 38px; height: 10px; border-radius: 99px; background: #eeeee7; }
+  .strip .band { position: absolute; top: 38px; height: 10px; border-radius: 99px; background: var(--go); opacity: .9; }
+  .strip .ad { position: absolute; top: 58px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%;
+               background: var(--rail); border: 2px solid #fff; box-shadow: 0 0 0 1px var(--rail); cursor: help; }
+  .strip .est { position: absolute; top: 31px; width: 24px; height: 24px; margin-left: -12px; border-radius: 50%;
+                background: var(--pick); border: 4px solid var(--ink); }
+  .strip .est-label { position: absolute; top: 0; transform: translateX(-50%); font-size: .8rem; font-weight: 600;
+                      white-space: nowrap; background: var(--pick); padding: 2px 10px; border-radius: 99px; }
+  .strip .tick { position: absolute; top: 76px; font-size: .75rem; color: var(--muted); white-space: nowrap; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .78rem; color: var(--muted); margin: -8px 0 0; }
+  .legend i { display: inline-block; vertical-align: -1px; margin-right: 6px; }
+  .legend .l-band { width: 18px; height: 8px; border-radius: 99px; background: var(--go); }
+  .legend .l-ad { width: 10px; height: 10px; border-radius: 50%; background: var(--rail); }
+  .legend .l-est { width: 12px; height: 12px; border-radius: 50%; background: var(--pick); border: 3px solid var(--ink); }
+
+  .notes { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .notes li { font-size: .78rem; padding: 5px 12px; border-radius: 99px; background: #f1f1ea; color: var(--muted); }
+  .notes li.warn { background: #fbe9e4; color: #8e2f2f; font-weight: 600; }
+
+  .ads h3 { margin: 0 0 6px; font-size: 1.05rem; font-weight: 600; }
+  .ads ol { list-style: none; margin: 0; padding: 0; }
+  .ads li { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto auto; gap: 12px; align-items: center;
+            padding: 11px 0; border-top: 1px solid #efefe8; font-size: .9rem; }
+  .ads .y { font-weight: 600; }
+  .ads .where { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ads .p { font-weight: 600; white-space: nowrap; text-align: right; }
+  .ads .diff { font-size: .72rem; font-weight: 600; padding: 2px 8px; border-radius: 99px; min-width: 52px; text-align: center; }
+  .ads .up { background: #fbe9e4; color: #8e2f2f; }
+  .ads .down { background: #e3efe6; color: #2f5f45; }
+  .ads .same { background: #f1f1ea; color: var(--muted); }
+  .empty-ads { color: var(--muted); font-size: .9rem; margin: 0; }
+  .loading .price-big, .loading .strip { opacity: .5; transition: opacity .2s; }
 
   footer { grid-column: 2 / -1; font-size: .75rem; color: var(--muted); text-align: right; margin-top: -6px; }
   footer a { color: inherit; }
@@ -139,7 +142,7 @@
     .rail .logo { margin: 0 8px 0 0; }
     .rail a { width: 44px; height: 44px; }
     .rail { order: -2; }
-    .dash { min-height: 600px; order: -1; }
+    .dash { order: -1; }
     footer { grid-column: 1; text-align: center; }
   }
   @media (max-width: 520px) {
@@ -148,20 +151,13 @@
     .tile svg { width: 44px; height: 24px; }
     .years { gap: 6px; }
     .chip { height: 38px; font-size: .78rem; border-radius: 11px; }
-    .dash { min-height: 540px; }
-    .price-big { bottom: 74px; left: 24px; }
-    .range-line { left: 26px; right: 104px; font-size: .8rem; bottom: 22px; }
-    .flip { width: 62px; height: 62px; right: 18px; bottom: 18px; }
-    .sheet { bottom: 150px; }
+    .dash { padding: 22px 20px; gap: 18px; }
+    .ads li { grid-template-columns: 44px minmax(0, 1fr) auto; }
+    .ads .diff { display: none; }
     .opt-row, .opt-row.four { grid-template-columns: repeat(3, 1fr); }
     .pickers { grid-template-columns: 1fr; }
-    .year-big { font-size: 4rem; }
-    .price-big { font-size: 3.2rem; }
-    .gauge { width: 120px; height: 120px; }
-    .bubble { width: 78px; height: 78px; font-size: 1rem; }
     .total strong { font-size: 1.6rem; }
   }
-  @media (prefers-reduced-motion: reduce) { .bubble { animation: none; } }
 </style>
 </head>
 <body>
@@ -171,7 +167,7 @@
     <a href="#" aria-current="page" title="Estimate">
       <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="7" cy="7" r="3.2"/><circle cx="17" cy="7" r="3.2"/><circle cx="7" cy="17" r="3.2"/><circle cx="17" cy="17" r="3.2"/></svg>
     </a>
-    <a href="#similar" title="Similar ads" data-open-sheet>
+    <a href="#similar" title="Similar ads">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
     </a>
     <a href="https://github.com/nourelhilo/used-car-price-estimator" title="Project on GitHub">
@@ -242,53 +238,21 @@
   </form>
 
   <section class="dash" id="dash" aria-live="polite" aria-label="Estimate">
-    <svg class="scene" viewBox="0 0 500 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs>
-        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b4a44"/><stop offset=".45" stop-color="#7f8c88"/><stop offset=".55" stop-color="#9aa6a1"/></linearGradient>
-        <linearGradient id="hill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4d5a52"/><stop offset="1" stop-color="#2f3a33"/></linearGradient>
-        <linearGradient id="road" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d625f"/><stop offset="1" stop-color="#3a3d3b"/></linearGradient>
-        <linearGradient id="lane" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9cf38" stop-opacity=".55"/><stop offset="1" stop-color="#c6dc3a"/></linearGradient>
-        <radialGradient id="cloud" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#d7c9c4" stop-opacity=".55"/><stop offset="1" stop-color="#d7c9c4" stop-opacity="0"/></radialGradient>
-      </defs>
-      <rect width="500" height="760" fill="url(#sky)"/>
-      <ellipse cx="300" cy="120" rx="170" ry="70" fill="url(#cloud)"/>
-      <ellipse cx="110" cy="240" rx="150" ry="50" fill="url(#cloud)" opacity=".6"/>
-      <path d="M0 410 C80 390 140 395 210 405 L260 412 C330 395 420 385 500 400 V470 H0z" fill="url(#hill)"/>
-      <path d="M0 450 H500 V760 H0z" fill="#3e4741"/>
-      <path d="M0 470 C60 455 120 452 170 452 L0 560z" fill="#5b5f55"/>
-      <path d="M500 460 C450 455 400 452 360 452 L500 540z" fill="#6b7f86"/>
-      <path d="M232 440 L268 440 C320 520 420 640 500 760 L40 760 C120 640 200 520 232 440z" fill="url(#road)"/>
-      <path d="M246 440 L262 440 C300 520 380 640 440 760 L190 760 C220 640 238 520 246 440z" fill="url(#lane)"/>
-      <path d="M232 440 C200 520 120 640 40 760" stroke="#e8c628" stroke-width="5" fill="none"/>
-      <path d="M268 440 C320 520 420 640 500 760" stroke="#d9dcd8" stroke-width="3" fill="none" opacity=".7"/>
-      <path d="M150 470 L205 452" stroke="#c9ccc6" stroke-width="3" opacity=".6"/>
-      <path d="M290 600 q35 -16 70 0" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" opacity=".85"/>
-      <path d="M282 640 q42 -20 84 0" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" opacity=".9"/>
-    </svg>
-
-    <div class="year-big" id="d-year">—</div>
-    <div class="model-name" id="d-model">Choose a car</div>
-
-    <div class="gauge" aria-label="Price range">
-      <svg viewBox="0 0 160 160">
-        <circle cx="80" cy="80" r="66" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="7" stroke-dasharray="311 415" stroke-linecap="round"/>
-        <circle id="g-arc" cx="80" cy="80" r="66" fill="none" stroke="var(--lime)" stroke-width="7" stroke-dasharray="0 415" stroke-linecap="round"/>
-        <circle id="g-dot" cx="146" cy="80" r="8" fill="#fff" stroke="var(--lime)" stroke-width="4" opacity="0"/>
-      </svg>
-      <div><b>80% RANGE</b><span id="g-text">—</span></div>
+    <div>
+      <p class="eyebrow">Estimated asking price</p>
+      <h1 class="car-title" id="d-model">Choose a car</h1>
+      <p class="car-sub" id="d-sub"></p>
     </div>
-
-    <div class="bubbles" id="bubbles"></div>
-
-    <div class="price-big" id="d-price">— <span>JOD</span></div>
-    <div class="range-line" id="d-range">Pick a year to see an estimate.</div>
-    <button class="flip" id="flip" type="button" aria-label="Show similar ads" aria-expanded="false">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M17 7 7 17M7 7v10h10"/></svg>
-    </button>
-    <div class="sheet" id="sheet">
+    <div>
+      <p class="price-big" id="d-price">— <span>JOD</span></p>
+      <p class="range-line" id="d-range">Pick a model and year to see an estimate.</p>
+    </div>
+    <div class="strip" id="strip" aria-hidden="true"></div>
+    <p class="legend"><span><i class="l-est"></i>Estimate</span><span><i class="l-band"></i>80% of similar cars</span><span><i class="l-ad"></i>Real ads for this model</span></p>
+    <ul class="notes" id="notes"></ul>
+    <div class="ads" id="similar">
       <h3>Similar ads from 2024</h3>
-      <table><tbody id="ads"></tbody></table>
-      <p id="notes"></p>
+      <ol id="ads"></ol>
     </div>
   </section>
 
@@ -306,6 +270,10 @@ const PAGE = 18;
 const $ = (id) => document.getElementById(id);
 const fmt = (n) => Math.round(n / 100) * 100;
 const money = (n) => fmt(n).toLocaleString("en-US");
+const kmShort = (s) => {           // "100,000 - 109,999" -> "100–110k", "200,000+" stays
+  const m = String(s).replace(/,/g, "").match(/^(\d+)\s*-\s*(\d+)$/);
+  return m ? `${Math.round(m[1] / 1000)}–${Math.round((+m[2] + 1) / 1000)}k` : s;
+};
 const short = (n) => n >= 1000 ? (n / 1000).toFixed(n >= 10000 ? 0 : 1) + "k" : String(Math.round(n));
 
 const state = { body: "all", make: "toyota", model: "toyota prius", year: 2018, km: 100000,
@@ -396,7 +364,7 @@ async function getEstimate(b) {
   const similar = DATA.ads[b.model]
     .map(([year, k, p, text, city, priceAd]) => ({ year, k, km: text, city, price: priceAd }))
     .sort((a, c) => Math.abs(a.year - b.year) - Math.abs(c.year - b.year) || Math.abs(a.k - km) - Math.abs(c.k - km))
-    .slice(0, 5);
+    .slice(0, 8);
   return { price, low: price * Math.exp(M.band[0]), high: price * Math.exp(M.band[1]), notes,
            title: `${MAKES[info.make]} ${info.name}`, year: b.year, similar, ads: info.ads };
 }
@@ -433,51 +401,61 @@ async function run() {
 }
 
 function render(d) {
-  $("d-year").textContent = d.year;
-  $("d-model").textContent = d.title;
+  const kmText = state.km >= 200000 ? "200,000+ km" : (+state.km).toLocaleString("en-US") + " km";
+  $("d-model").textContent = `${d.year} ${d.title}`;
+  $("d-sub").textContent = [kmText, state.fuel, state.condition && state.condition + " body", state.city]
+    .filter(Boolean).join(" · ");
   $("d-price").innerHTML = `${money(d.price)} <span>JOD</span>`;
   $("total").innerHTML = `${money(d.price)} <span>JOD</span>`;
-  $("d-range").textContent = `Similar cars usually list for ${money(d.low)} – ${money(d.high)} JOD`;
-  $("g-text").textContent = `${short(fmt(d.low))} – ${short(fmt(d.high))}`;
+  $("d-range").innerHTML = `Similar cars usually list for <strong>${money(d.low)} – ${money(d.high)} JOD</strong>`;
 
-  // Gauge: the arc spans the range on a scale from 0.5x to 1.5x the estimate.
-  const arcLen = 311, toPos = (v) => Math.min(1, Math.max(0, (v / d.price - 0.5)));
-  const a0 = toPos(d.low) * arcLen, a1 = toPos(d.high) * arcLen;
-  const arc = $("g-arc");
-  arc.setAttribute("stroke-dasharray", `${a1 - a0} 415`);
-  arc.setAttribute("stroke-dashoffset", -a0);
-  const angle = (0.5 * 270) * Math.PI / 180;
-  const dot = $("g-dot");
-  dot.setAttribute("cx", 80 + 66 * Math.cos(angle)); dot.setAttribute("cy", 80 + 66 * Math.sin(angle));
-  dot.setAttribute("opacity", 1);
-
-  // Bubbles: the closest real ads, plus a warning bubble when data is thin.
-  const spots = [[6, 10], [30, 42], [62, 4], [8, 70], [70, 58]];
-  const bubbles = d.similar.slice(0, d.ads < 10 ? 3 : 4).map((ad, i) => {
-    const el = document.createElement("div");
-    el.className = "bubble";
-    el.style.left = spots[i][0] + "%"; el.style.top = spots[i][1] + "%";
-    el.style.animationDelay = (i * -1.3) + "s";
-    el.innerHTML = `${short(ad.price)}<small>${ad.year}${ad.city ? " · " + ad.city : ""}</small>`;
-    el.title = `Real ad: ${ad.year}, ${ad.km} km, ${money(ad.price)} JOD`;
-    return el;
+  // Price strip: 80% band, the estimate, and each similar real ad on one scale.
+  // Ads far from the estimate (typos, placeholders) stay in the list but off the strip.
+  const usual = (a) => a.price >= d.price * 0.4 && a.price <= d.price * 2.5;
+  const prices = d.similar.filter(usual).map((a) => a.price);
+  const lo = Math.min(d.low, ...prices) * 0.92, hi = Math.max(d.high, ...prices) * 1.06;
+  const pos = (v) => ((v - lo) / (hi - lo) * 100).toFixed(2) + "%";
+  const strip = $("strip");
+  strip.innerHTML = `<div class="axis"></div>
+    <div class="band" style="left:${pos(d.low)};width:calc(${pos(d.high)} - ${pos(d.low)})"></div>
+    <span class="tick" style="left:0">${short(lo)}</span>
+    <span class="tick" style="right:0">${short(hi)}</span>
+    <span class="est-label" style="left:${pos(d.price)}">${short(d.price)}</span>
+    <div class="est" style="left:${pos(d.price)}"></div>`;
+  d.similar.filter(usual).forEach((a) => {
+    const dot = document.createElement("div");
+    dot.className = "ad"; dot.style.left = pos(a.price);
+    dot.title = `${a.year} · ${kmShort(a.km)} km${a.city ? " · " + a.city : ""} · ${a.price.toLocaleString("en-US")} JOD`;
+    strip.append(dot);
   });
-  if (d.ads < 10) {
-    const warn = document.createElement("div");
-    warn.className = "bubble warn"; warn.style.left = "56%"; warn.style.top = "38%";
-    warn.innerHTML = `Only ${d.ads} ads<br><em>ROUGH</em>`;
-    warn.title = d.notes[0];
-    bubbles.push(warn);
-  }
-  $("bubbles").replaceChildren(...bubbles);
 
-  $("ads").replaceChildren(...d.similar.map((ad) => {
-    const tr = document.createElement("tr");
-    tr.innerHTML = `<td>${ad.year}</td><td>${ad.km} km</td><td>${ad.city}</td><td>${ad.price.toLocaleString("en-US")} JOD</td>`;
-    return tr;
+  $("notes").replaceChildren(...d.notes.map((n) => {
+    const li = document.createElement("li");
+    li.textContent = n;
+    if (/Only \d+ ads|outside the training/.test(n)) li.className = "warn";
+    return li;
   }));
-  $("notes").textContent = d.notes.join(" ");
+
+  if (!d.similar.length) {
+    $("ads").innerHTML = '<p class="empty-ads">No ads for this model in the data.</p>';
+    return;
+  }
+  $("ads").replaceChildren(...d.similar.slice(0, 6).map((a) => {
+    const li = document.createElement("li");
+    const diff = (a.price / d.price - 1) * 100;
+    const odd = !usual(a);
+    const cls = odd || Math.abs(diff) < 5 ? "same" : diff > 0 ? "up" : "down";
+    const label = odd ? "unusual" : Math.abs(diff) < 5 ? "≈ est." : `${diff > 0 ? "+" : "−"}${Math.abs(diff).toFixed(0)}%`;
+    if (odd) li.title = "Far from similar cars; possibly a typo or placeholder price in the ad.";
+    li.innerHTML = `<span class="y"></span><span class="where"></span><span class="diff ${cls}"></span><span class="p"></span>`;
+    li.querySelector(".y").textContent = a.year;
+    li.querySelector(".where").textContent = `${kmShort(a.km)} km${a.city ? " · " + a.city : ""}`;
+    li.querySelector(".diff").textContent = label;
+    li.querySelector(".p").textContent = a.price.toLocaleString("en-US") + " JOD";
+    return li;
+  }));
 }
+
 
 // ---- wire up
 document.querySelectorAll(".tile").forEach((tile) => tile.onclick = () => {
@@ -494,10 +472,6 @@ $("city").onchange = (e) => { state.city = e.target.value; update(); };
 toggleGroup("fuel", "fuel");
 toggleGroup("condition", "condition");
 $("go").onclick = () => { run(); if (window.innerWidth < 980) $("dash").scrollIntoView({ behavior: "smooth" }); };
-const sheet = $("sheet"), flip = $("flip");
-const toggleSheet = (open) => { sheet.classList.toggle("open", open); flip.setAttribute("aria-expanded", open); };
-flip.onclick = () => toggleSheet(!sheet.classList.contains("open"));
-document.querySelector("[data-open-sheet]").onclick = (e) => { e.preventDefault(); toggleSheet(true); };
 
 kmLabel();
 fillMakes();

@@ -38,7 +38,7 @@ CATALOGUE = catalogue()
 MAKES = {m: nice(m) for m in sorted({v["make"] for v in CATALOGUE.values()})}
 
 
-def similar_ads(model, year, mileage, n=5):
+def similar_ads(model, year, mileage, n=8):
     """Real 2024 ads for the same model, closest in year and then mileage."""
     ads = LISTINGS[LISTINGS["model"] == model].copy()
     ads["year_gap"] = (ads["year"] - year).abs()

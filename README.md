@@ -27,8 +27,9 @@ python predict.py --make toyota --model prius --year 2018 --mileage 85000
 ![Web app](results/app.png)
 
 In the web app you pick a body type, make, model, model year and mileage, and the estimate
-updates as you go. Faded years have no ads for that model. The dashboard on the right shows the
-price, its 80% range and real ads for similar cars (the corner button opens the full list).
+updates as you go. Faded years have no ads for that model. The card on the right shows the
+price, its 80% range, and real ads for the same model plotted on the same price line, so you can
+see at a glance whether the estimate makes sense.
 Fuel, condition and city are optional.
 
 No Python server handy? `python export_web.py` writes a static copy to `web/`. The Ridge
