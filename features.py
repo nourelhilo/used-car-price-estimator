@@ -1,0 +1,123 @@
+"""Loading, cleaning and feature preparation shared by training and prediction."""
+
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+PROJECT_DIR = Path(__file__).resolve().parent
+DATA_PATH = PROJECT_DIR / "data" / "jucars_2024.csv"
+MODEL_PATH = PROJECT_DIR / "models" / "price_model.joblib"
+RESULTS_DIR = PROJECT_DIR / "results"
+
+TARGET = "price"
+COLLECTION_YEAR = 2024          # JUCars-2024 was scraped during 2024
+MIN_YEAR, MAX_YEAR = 1980, 2025
+MIN_PRICE, MAX_PRICE = 500, 250_000
+MILEAGE_200K_PLUS = 230_000     # stand-in value for the open-ended "200,000+" bucket
+UNKNOWN = "Unknown"
+
+# Columns renamed from the raw file to the names used in this project.
+RENAME = {
+    "price_value_JOD": TARGET,
+    "mileage_km": "mileage",
+    "feat_insurance": "insurance",
+    "feat_carcustoms": "customs",
+    "feat_license": "license",
+    "feat_paintcondition": "paint",
+    "feat_body_condition": "body_condition",
+    "feat_battery_capacity": "battery_capacity",
+    "feat_battery_range": "battery_range",
+}
+
+NUMERIC = ["year", "mileage", "seats"]
+CATEGORICAL = [
+    "make", "model", "body_type", "transmission", "fuel_type", "city",
+    "insurance", "customs", "license", "paint", "body_condition",
+    "battery_capacity", "battery_range", "color",
+]
+HIGH_CARDINALITY = ["make", "model"]     # target-encoded for tree models
+FEATURES = NUMERIC + ["mileage_200k_plus"] + CATEGORICAL
+
+# Shortened labels for long raw values so the CLI is easier to type.
+BODY_CONDITION_SHORT = {
+    "Excellent with no defects": "Excellent",
+    "Good (body only has minor blemishes)": "Good",
+    "Fair (body needs work)": "Fair",
+    "Poor (severe body damages)": "Poor",
+}
+
+
+def load_raw(path=DATA_PATH):
+    return pd.read_csv(path, low_memory=False)
+
+
+def hard_clean(raw):
+    """Apply rule-based cleaning. Returns the cleaned frame and a log of removals."""
+    log = {"raw rows": len(raw)}
+    df = raw.rename(columns=RENAME)
+
+    df = df.dropna(subset=["make"])                              # 636 fully empty scraper rows
+    log["empty scraper rows"] = log["raw rows"] - len(df)
+
+    n = len(df)
+    df = df[df["condition"].eq("Used")]
+    log["new cars"] = n - len(df)
+
+    n = len(df)
+    df = df.drop_duplicates()
+    log["exact duplicates"] = n - len(df)
+
+    df = df.copy()
+    df["year"] = pd.to_numeric(df["year"], errors="coerce")      # drops "Older than 1970"
+    df["seats"] = pd.to_numeric(df["seats"], errors="coerce")
+    n = len(df)
+    df = df[df[TARGET].notna()]
+    log["missing price"] = n - len(df)
+
+    n = len(df)
+    df = df[df["year"].between(MIN_YEAR, MAX_YEAR)]
+    log[f"year outside {MIN_YEAR}-{MAX_YEAR}"] = n - len(df)
+
+    n = len(df)
+    df = df[df[TARGET].between(MIN_PRICE, MAX_PRICE)]
+    log[f"price outside {MIN_PRICE:,}-{MAX_PRICE:,} JOD"] = n - len(df)
+
+    df = prepare_features(df)
+    df[TARGET] = df[TARGET].astype(float)
+    log["after rule-based cleaning"] = len(df)
+    return df.reset_index(drop=True), log
+
+
+def prepare_features(df):
+    """Turn raw-ish columns into model inputs. Used for training rows and CLI input."""
+    df = df.copy()
+    # The source stores 200,000+ km as text with no number.
+    plus = df.get("mileage_text", pd.Series(index=df.index, dtype="object")).eq("200,000")
+    if "mileage_200k_plus" in df:
+        plus = plus | df["mileage_200k_plus"].astype(bool)
+    df["mileage_200k_plus"] = plus.astype(int)
+    df["mileage"] = pd.to_numeric(df["mileage"], errors="coerce")
+    df.loc[plus & df["mileage"].isna(), "mileage"] = MILEAGE_200K_PLUS
+    df["year"] = pd.to_numeric(df["year"], errors="coerce").astype(float)
+    df["seats"] = pd.to_numeric(df.get("seats"), errors="coerce").astype(float)
+
+    if "body_condition" in df:
+        df["body_condition"] = df["body_condition"].replace(BODY_CONDITION_SHORT)
+    for col in CATEGORICAL:
+        if col not in df:
+            df[col] = UNKNOWN
+        df[col] = (
+            df[col].astype("string").str.strip().replace("", pd.NA)
+            .fillna(UNKNOWN).astype(str)
+        )
+    # Lower-case names so "CLA-CLass" and "CLA-Class" match.
+    for col in ["make", "model"]:
+        df[col] = df[col].str.replace(r"\s+", " ", regex=True).str.lower()
+    # Model names repeat across makes ("Other"), so make the key unique.
+    df["model"] = df["make"] + " " + df["model"]
+    return df
+
+
+def log_ratio(price, predicted):
+    return np.abs(np.log(price) - np.log(predicted))

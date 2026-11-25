@@ -1,0 +1,707 @@
+make,model,year,mileage,fuel_type,price,typical_price,ratio
+land rover,land rover range rover,2021.0,14999.0,Plug-in - Hybrid,1000.0,62040.0,0.02
+land rover,land rover range rover,2020.0,34999.0,Plug-in - Hybrid,1000.0,58570.0,0.02
+land rover,land rover range rover sport,2021.0,54999.0,Plug-in - Hybrid,1000.0,51660.0,0.02
+land rover,land rover range rover,2020.0,44999.0,Plug-in - Hybrid,1000.0,59060.0,0.02
+mercedes benz,mercedes benz c-class,2023.0,64999.0,Mild Hybrid,999.0,42100.0,0.02
+mercedes benz,mercedes benz cls-class,2022.0,34999.0,Mild Hybrid,1000.0,44000.0,0.02
+land rover,land rover range rover,2021.0,34999.0,Plug-in - Hybrid,1000.0,56380.0,0.02
+mercedes benz,mercedes benz eqe-class,2023.0,44999.0,Electric,1000.0,50120.0,0.02
+land rover,land rover range rover sport,2021.0,54999.0,Plug-in - Hybrid,999.0,53350.0,0.02
+mercedes benz,mercedes benz gle-class,2024.0,5499.0,Plug-in - Hybrid,1000.0,62610.0,0.02
+mercedes benz,mercedes benz cls-class,2020.0,44999.0,Mild Hybrid,1000.0,52350.0,0.02
+bmw,bmw 5 series,2023.0,14999.0,Mild Hybrid,1000.0,47740.0,0.02
+land rover,land rover defender,2024.0,5499.0,Gasoline,1000.0,40330.0,0.02
+land rover,land rover range rover,2023.0,44999.0,Gasoline,1000.0,66420.0,0.02
+byd,byd leopard 8,2025.0,5499.0,Plug-in - Hybrid,1000.0,40580.0,0.02
+land rover,land rover range rover sport,2023.0,54999.0,Mild Hybrid,1000.0,62630.0,0.02
+land rover,land rover range rover sport,2019.0,94999.0,Plug-in - Hybrid,1000.0,48780.0,0.02
+land rover,land rover defender,2023.0,24999.0,Gasoline,1234.0,52550.0,0.02
+land rover,land rover range rover sport,2021.0,14999.0,Plug-in - Hybrid,1000.0,47840.0,0.02
+land rover,land rover defender,2023.0,34999.0,Gasoline,1000.0,63300.0,0.02
+land rover,land rover defender,2022.0,94999.0,Gasoline,1000.0,42770.0,0.02
+land rover,land rover range rover,2019.0,124999.0,Plug-in - Hybrid,1000.0,57620.0,0.02
+mercedes benz,mercedes benz e-class,2021.0,74999.0,Mild Hybrid,999.0,30590.0,0.03
+mercedes benz,mercedes benz c-class,2021.0,34999.0,Mild Hybrid,1000.0,36560.0,0.03
+toyota,toyota highlander,2023.0,24999.0,Hybrid,1000.0,33410.0,0.03
+mercedes benz,mercedes benz e-class,2020.0,54999.0,Mild Hybrid,999.0,34390.0,0.03
+mercedes benz,mercedes benz e-class,2022.0,64999.0,Mild Hybrid,999.0,28800.0,0.03
+mercedes benz,mercedes benz e-class,2020.0,24999.0,Mild Hybrid,999.0,33700.0,0.03
+land rover,land rover range rover,2018.0,144999.0,Plug-in - Hybrid,1000.0,36940.0,0.03
+land rover,land rover defender,2023.0,24999.0,Gasoline,1000.0,36520.0,0.03
+bmw,bmw x5 series,2020.0,84999.0,Plug-in - Hybrid,1000.0,32060.0,0.03
+gmc,gmc sierra,2024.0,5499.0,Diesel,1000.0,39930.0,0.03
+mercedes benz,mercedes benz s-class,2020.0,64999.0,Gasoline,1000.0,29240.0,0.03
+mercedes benz,mercedes benz e-class,2021.0,164999.0,Plug-in - Hybrid,999.0,31540.0,0.03
+mercedes benz,mercedes benz glc-class,2018.0,134999.0,Gasoline,1000.0,31220.0,0.03
+land rover,land rover range rover sport,2020.0,94999.0,Plug-in - Hybrid,1000.0,32490.0,0.03
+toyota,toyota land cruiser,2014.0,114999.0,Gasoline,1010.0,32200.0,0.03
+toyota,toyota land cruiser,2023.0,54999.0,Gasoline,1000.0,33070.0,0.03
+mercedes benz,mercedes benz eqs-class,2023.0,34999.0,Electric,1000.0,32580.0,0.03
+lexus,lexus lx,2022.0,24999.0,Gasoline,999.0,30630.0,0.03
+gmc,gmc sierra,2021.0,64999.0,Diesel,1000.0,29500.0,0.03
+bmw,bmw 5 series,2021.0,74999.0,Plug-in - Hybrid,1000.0,37200.0,0.03
+land rover,land rover defender,2023.0,84999.0,Gasoline,1000.0,34290.0,0.03
+mercedes benz,mercedes benz g-class,2023.0,5499.0,Gasoline,1000.0,31180.0,0.03
+mercedes benz,mercedes benz s-class,2019.0,64999.0,Gasoline,1000.0,35040.0,0.03
+mercedes benz,mercedes benz e-class,2021.0,54999.0,Mild Hybrid,999.0,33030.0,0.03
+toyota,toyota land cruiser,2022.0,34999.0,Gasoline,1000.0,37090.0,0.03
+bmw,bmw x5 series,2024.0,24999.0,Plug-in - Hybrid,1000.0,35370.0,0.03
+avatr,avatr model 11,2023.0,5499.0,Electric,1000.0,31250.0,0.03
+toyota,toyota land cruiser,2022.0,24999.0,Gasoline,1000.0,35620.0,0.03
+mercedes benz,mercedes benz e-class,2022.0,64999.0,Mild Hybrid,999.0,30520.0,0.03
+land rover,land rover defender,2023.0,5499.0,Gasoline,1000.0,34260.0,0.03
+mercedes benz,mercedes benz e-class,2021.0,84999.0,Mild Hybrid,999.0,36650.0,0.03
+toyota,toyota land cruiser,2016.0,134999.0,Gasoline,1000.0,35840.0,0.03
+jetour,jetour t2,2024.0,24999.0,Gasoline,1212.0,35320.0,0.03
+byd,byd song plus,2023.0,44999.0,Electric,1000.0,27440.0,0.04
+dodge,dodge ram,2020.0,84999.0,Diesel,1000.0,27580.0,0.04
+land rover,land rover range rover velar,2020.0,34999.0,Gasoline,1000.0,26700.0,0.04
+bmw,bmw 4 series,2023.0,24999.0,Electric,1000.0,23380.0,0.04
+mercedes benz,mercedes benz cla-class,2020.0,34999.0,Gasoline,1000.0,25110.0,0.04
+mercedes benz,mercedes benz e-class,2020.0,44999.0,Mild Hybrid,1000.0,23320.0,0.04
+mercedes benz,mercedes benz e-class,2021.0,44999.0,Mild Hybrid,1000.0,28480.0,0.04
+mercedes benz,mercedes benz g-class,2018.0,44999.0,Gasoline,1000.0,26630.0,0.04
+dodge,dodge challenger,2018.0,164999.0,Gasoline,999.0,25080.0,0.04
+chevrolet,chevrolet camaro,2022.0,5499.0,Gasoline,1000.0,22690.0,0.04
+mercedes benz,mercedes benz e-class,2024.0,5499.0,Mild Hybrid,1000.0,25170.0,0.04
+lexus,lexus lx,2020.0,84999.0,Gasoline,1000.0,25530.0,0.04
+mercedes benz,mercedes benz c-class,2021.0,94999.0,Mild Hybrid,1000.0,28420.0,0.04
+mercedes benz,mercedes benz e-class,2023.0,44999.0,Mild Hybrid,1112.0,28450.0,0.04
+tesla,tesla model x,2020.0,94999.0,Electric,1000.0,24160.0,0.04
+land rover,land rover range rover sport,2023.0,84999.0,Mild Hybrid,1000.0,24610.0,0.04
+bmw,bmw 3 series,2021.0,64999.0,Plug-in - Hybrid,1000.0,28500.0,0.04
+byd,byd song l,2024.0,5499.0,Electric,1000.0,25280.0,0.04
+bmw,bmw 5 series,2021.0,74999.0,Plug-in - Hybrid,1000.0,26520.0,0.04
+bmw,bmw ix series,2023.0,14999.0,Electric,1000.0,24930.0,0.04
+mercedes benz,mercedes benz e-class,2024.0,54999.0,Mild Hybrid,1000.0,24530.0,0.04
+lexus,lexus rx,2019.0,44999.0,Hybrid,1000.0,24660.0,0.04
+jetour,jetour t2,2024.0,14999.0,Plug-in - Hybrid,1000.0,25890.0,0.04
+mercedes benz,mercedes benz e-class,2020.0,74999.0,Mild Hybrid,999.0,26930.0,0.04
+toyota,toyota land cruiser,2022.0,54999.0,Gasoline,1000.0,23350.0,0.04
+mercedes benz,mercedes benz e-class,2021.0,54999.0,Mild Hybrid,999.0,25950.0,0.04
+byd,byd song plus,2024.0,24999.0,Electric,1000.0,22600.0,0.04
+dodge,dodge ram,2019.0,104999.0,Gasoline,1000.0,27600.0,0.04
+mercedes benz,mercedes benz cla-class,2025.0,5499.0,Gasoline,1000.0,23860.0,0.04
+kia,kia ev6,2022.0,74999.0,Electric,999.0,23750.0,0.04
+mercedes benz,mercedes benz c-class,2019.0,84999.0,Gasoline,1000.0,24820.0,0.04
+ford,ford f-150,2021.0,230000.0,Hybrid,1000.0,24440.0,0.04
+tesla,tesla model s,2023.0,24999.0,Electric,999.0,27550.0,0.04
+land rover,land rover range rover sport,2023.0,14999.0,Mild Hybrid,1000.0,22700.0,0.04
+toyota,toyota prado,2022.0,34999.0,Gasoline,1112.0,28610.0,0.04
+bmw,bmw 3 series,2023.0,34999.0,Electric,1000.0,23940.0,0.04
+mercedes benz,mercedes benz g-class,2016.0,44999.0,Gasoline,1000.0,22250.0,0.04
+volkswagen,volkswagen id 6,2022.0,114999.0,Electric,992.0,23910.0,0.04
+porsche,porsche taycan,2020.0,34999.0,Electric,962.0,22190.0,0.04
+mercedes benz,mercedes benz g-class,2019.0,64999.0,Gasoline,1000.0,25260.0,0.04
+tesla,tesla model x,2018.0,84999.0,Electric,1000.0,25640.0,0.04
+toyota,toyota land cruiser,2012.0,194999.0,Gasoline,1000.0,26610.0,0.04
+jeep,jeep wrangler,2021.0,54999.0,Gasoline,1000.0,22390.0,0.04
+toyota,toyota rav 4,2023.0,14999.0,Hybrid,1000.0,22330.0,0.04
+bmw,bmw 5 series,2021.0,54999.0,Hybrid,1112.0,28860.0,0.04
+bmw,bmw 3 series,2023.0,54999.0,Electric,1000.0,26020.0,0.04
+ford,ford f-150,2021.0,174999.0,Hybrid,1000.0,20610.0,0.05
+mitsubishi,mitsubishi l200,2023.0,94999.0,Diesel,1000.0,19940.0,0.05
+volkswagen,volkswagen id 4,2023.0,64999.0,Electric,999.0,21360.0,0.05
+toyota,toyota rav 4,2020.0,64999.0,Hybrid,1000.0,21310.0,0.05
+kia,kia ev6,2023.0,54999.0,Electric,1000.0,20760.0,0.05
+bmw,bmw ix series,2022.0,34999.0,Electric,999.0,21940.0,0.05
+tesla,tesla model 3,2020.0,134999.0,Electric,999.0,18770.0,0.05
+toyota,toyota bz,2022.0,94999.0,Electric,999.0,18550.0,0.05
+gmc,gmc suburban,2023.0,24999.0,Gasoline,1000.0,18660.0,0.05
+toyota,toyota c-hr,2022.0,34999.0,Hybrid,1000.0,18710.0,0.05
+mercedes benz,mercedes benz cla-class,2021.0,64999.0,Gasoline,1000.0,21380.0,0.05
+mitsubishi,mitsubishi l200,2022.0,74999.0,Diesel,999.0,19200.0,0.05
+tesla,tesla model 3,2022.0,54999.0,Electric,1000.0,20000.0,0.05
+ford,ford f-150,2017.0,74999.0,Gasoline,1000.0,19810.0,0.05
+nissan,nissan sylphy,2019.0,54999.0,Electric,650.0,12110.0,0.05
+mercedes benz,mercedes benz e-class,2020.0,44999.0,Mild Hybrid,1000.0,20220.0,0.05
+bmw,bmw ix series,2023.0,5499.0,Electric,1000.0,20210.0,0.05
+bmw,bmw 4 series,2024.0,5499.0,Electric,1000.0,21830.0,0.05
+ford,ford f-150,2021.0,64999.0,Hybrid,1000.0,21930.0,0.05
+toyota,toyota land cruiser,2024.0,24999.0,Gasoline,1000.0,18560.0,0.05
+ford,ford f-150,2021.0,54999.0,Hybrid,999.0,21820.0,0.05
+toyota,toyota highlander,2020.0,114999.0,Hybrid,1000.0,20450.0,0.05
+kia,kia sorento,2021.0,154999.0,Hybrid,999.0,18890.0,0.05
+volkswagen,volkswagen id 4,2021.0,24999.0,Electric,1000.0,21110.0,0.05
+volkswagen,volkswagen id 4,2022.0,64999.0,Electric,1000.0,20470.0,0.05
+bmw,bmw 5 series,2016.0,124999.0,Gasoline,1000.0,21220.0,0.05
+porsche,porsche taycan,2021.0,34999.0,Electric,1000.0,21260.0,0.05
+toyota,toyota tundra,2024.0,5499.0,Hybrid,1000.0,19020.0,0.05
+mercedes benz,mercedes benz e-class,2022.0,74999.0,Gasoline,1000.0,19720.0,0.05
+toyota,toyota highlander,2020.0,84999.0,Hybrid,1000.0,19170.0,0.05
+audi,audi q7,2012.0,114999.0,Gasoline,1001.0,19590.0,0.05
+genesis,genesis other,2014.0,134999.0,Gasoline,1000.0,18540.0,0.05
+mercedes benz,mercedes benz cla-class,2018.0,124999.0,Gasoline,1000.0,22000.0,0.05
+ford,ford f-150,2021.0,104999.0,Gasoline,1000.0,16540.0,0.06
+mercedes benz,mercedes benz gle-class,2024.0,5499.0,Plug-in - Hybrid,1000.0,16690.0,0.06
+lexus,lexus es,2015.0,154999.0,Hybrid,1000.0,16650.0,0.06
+hyundai,hyundai sonata,2022.0,114999.0,Hybrid,999.0,16750.0,0.06
+toyota,toyota crown,2023.0,24999.0,Hybrid,1000.0,15670.0,0.06
+mitsubishi,mitsubishi l200,2021.0,84999.0,Diesel,1234.0,19590.0,0.06
+audi,audi q7,2013.0,104999.0,Gasoline,1234.0,21230.0,0.06
+hyundai,hyundai sonata,2018.0,24999.0,Hybrid,800.0,12410.0,0.06
+toyota,toyota prado,2013.0,134999.0,Gasoline,1000.0,16840.0,0.06
+mercedes benz,mercedes benz s-class,2012.0,94999.0,Gasoline,999.0,17050.0,0.06
+kia,kia niro,2023.0,124999.0,Hybrid,1000.0,17920.0,0.06
+jeep,jeep wrangler,2021.0,5499.0,Plug-in - Hybrid,2000.0,32060.0,0.06
+lexus,lexus lx,2014.0,114999.0,Gasoline,1000.0,17240.0,0.06
+toyota,toyota camry,2019.0,84999.0,Hybrid,1000.0,15430.0,0.06
+hyundai,hyundai ioniq,2022.0,44999.0,Hybrid,1000.0,16670.0,0.06
+jeep,jeep grand cherokee,2014.0,104999.0,Gasoline,1001.0,16880.0,0.06
+byd,byd song pro,2024.0,14999.0,Plug-in - Hybrid,987.0,16590.0,0.06
+porsche,porsche taycan,2022.0,14999.0,Electric,999.0,18010.0,0.06
+byd,byd seagull,2023.0,14999.0,Electric,750.0,12920.0,0.06
+ford,ford f-150,2021.0,104999.0,Gasoline,1234.0,19140.0,0.06
+kia,kia niro,2020.0,114999.0,Hybrid,1000.0,15920.0,0.06
+honda,honda accord,2020.0,104999.0,Mild Hybrid,999.0,17360.0,0.06
+kia,kia niro,2025.0,5499.0,Hybrid,1112.0,20110.0,0.06
+chevrolet,chevrolet menlo,2023.0,144999.0,Electric,1000.0,16240.0,0.06
+hyundai,hyundai sonata,2022.0,174999.0,Hybrid,1000.0,16670.0,0.06
+toyota,toyota rav 4,2022.0,84999.0,Hybrid,1000.0,17630.0,0.06
+kia,kia sorento,2021.0,84999.0,Hybrid,999.0,16600.0,0.06
+hyundai,hyundai sonata,2022.0,34999.0,Hybrid,999.0,15840.0,0.06
+kia,kia cerato,2016.0,114999.0,Gasoline,550.0,8880.0,0.06
+bmw,bmw 5 series,2014.0,104999.0,Gasoline,1000.0,16640.0,0.06
+kia,kia niro,2022.0,5499.0,Electric,999.0,15760.0,0.06
+mercedes benz,mercedes benz gle-class,2022.0,34999.0,Plug-in - Hybrid,1000.0,16320.0,0.06
+toyota,toyota bz,2022.0,14999.0,Electric,1000.0,17990.0,0.06
+kia,kia k5,2020.0,104999.0,Hybrid,999.0,15730.0,0.06
+toyota,toyota tacoma,2020.0,64999.0,Gasoline,1000.0,16550.0,0.06
+ford,ford ranger,2019.0,44999.0,Gasoline,1000.0,16500.0,0.06
+byd,byd song plus,2023.0,24999.0,Electric,1000.0,18040.0,0.06
+bmw,bmw 5 series,2023.0,44999.0,Plug-in - Hybrid,2023.0,35650.0,0.06
+toyota,toyota corolla,2023.0,74999.0,Hybrid,1000.0,16640.0,0.06
+honda,honda e:n,2023.0,5499.0,Electric,1010.0,16900.0,0.06
+kia,kia sorento,2021.0,84999.0,Hybrid,999.0,16310.0,0.06
+kia,kia niro,2023.0,54999.0,Electric,999.0,15610.0,0.06
+tesla,tesla model 3,2021.0,34999.0,Electric,1010.0,16800.0,0.06
+mercedes benz,mercedes benz v-class,2021.0,184999.0,Diesel,1234.0,19240.0,0.06
+mitsubishi,mitsubishi l200,2022.0,94999.0,Diesel,1234.0,19780.0,0.06
+mercedes benz,mercedes benz e-class,2020.0,54999.0,Gasoline,1234.0,22320.0,0.06
+dodge,dodge challenger,2021.0,24999.0,Gasoline,2000.0,32160.0,0.06
+ford,ford f-150,2019.0,94999.0,Gasoline,1000.0,17870.0,0.06
+hyundai,hyundai ioniq,2020.0,94999.0,Hybrid,1000.0,14450.0,0.07
+toyota,toyota camry,2025.0,5499.0,Hybrid,1000.0,14780.0,0.07
+toyota,toyota gr,2024.0,44999.0,Diesel,999.0,13410.0,0.07
+hyundai,hyundai kona,2020.0,64999.0,Electric,1000.0,14230.0,0.07
+kia,kia niro,2020.0,94999.0,Hybrid,999.0,14940.0,0.07
+hyundai,hyundai santa fe,2022.0,84999.0,Hybrid,999.0,13420.0,0.07
+dodge,dodge durango,2012.0,230000.0,Gasoline,1000.0,13840.0,0.07
+mercedes benz,mercedes benz cla-class,2014.0,5499.0,Gasoline,1000.0,14620.0,0.07
+kia,kia niro,2021.0,24999.0,Hybrid,1112.0,15660.0,0.07
+byd,byd dolphin,2022.0,24999.0,Electric,900.0,13240.0,0.07
+toyota,toyota camry,2023.0,84999.0,Hybrid,1000.0,13730.0,0.07
+toyota,toyota corolla,2024.0,14999.0,Hybrid,1400.0,19170.0,0.07
+hyundai,hyundai ioniq,2021.0,194999.0,Hybrid,999.0,15360.0,0.07
+toyota,toyota c-hr,2020.0,64999.0,Hybrid,1000.0,14670.0,0.07
+kia,kia niro,2019.0,124999.0,Hybrid,1000.0,14550.0,0.07
+nissan,nissan navara,2017.0,14999.0,Diesel,1000.0,13360.0,0.07
+avatr,avatr model 12,2023.0,14999.0,Electric,1000.0,14480.0,0.07
+toyota,toyota hilux,2024.0,24999.0,Diesel,1000.0,14210.0,0.07
+toyota,toyota rav 4,2019.0,14999.0,Hybrid,1500.0,20670.0,0.07
+byd,byd yuan,2023.0,14999.0,Electric,1112.0,15740.0,0.07
+toyota,toyota c-hr,2021.0,24999.0,Hybrid,1500.0,20210.0,0.07
+tesla,tesla model 3,2022.0,44999.0,Electric,1500.0,20230.0,0.07
+changan,changan e-star,2021.0,54999.0,Electric,550.0,8030.0,0.07
+land rover,land rover range rover sport,2023.0,24999.0,Mild Hybrid,1000.0,14500.0,0.07
+neta,neta u,2023.0,24999.0,Electric,1000.0,13830.0,0.07
+hyundai,hyundai ioniq,2023.0,24999.0,Electric,1500.0,20800.0,0.07
+neta,neta v,2022.0,14999.0,Electric,550.0,8350.0,0.07
+neta,neta aya,2023.0,34999.0,Electric,850.0,12730.0,0.07
+mitsubishi,mitsubishi l200,2022.0,124999.0,Diesel,1000.0,13560.0,0.07
+mitsubishi,mitsubishi l200,2020.0,34999.0,Diesel,1000.0,14660.0,0.07
+changan,changan e-star,2021.0,64999.0,Electric,550.0,7710.0,0.07
+changan,changan eado,2021.0,104999.0,Electric,750.0,11350.0,0.07
+dodge,dodge charger,2018.0,84999.0,Gasoline,999.0,14960.0,0.07
+byd,byd song plus,2022.0,14999.0,Plug-in - Hybrid,1000.0,14380.0,0.07
+kia,kia picanto,2021.0,34999.0,Gasoline,599.0,8490.0,0.07
+ford,ford expedition,2013.0,84999.0,Gasoline,1234.0,18600.0,0.07
+toyota,toyota highlander,2023.0,24999.0,Hybrid,985.0,14170.0,0.07
+mercedes benz,mercedes benz e-class,2011.0,144999.0,Gasoline,1234.0,16680.0,0.07
+dodge,dodge ram,2022.0,24999.0,Diesel,1000.0,15040.0,0.07
+porsche,porsche taycan,2023.0,34999.0,Electric,2000.0,30010.0,0.07
+kia,kia niro ev,2022.0,94999.0,Electric,1200.0,15820.0,0.08
+toyota,toyota tundra,2023.0,14999.0,Gasoline,1000.0,11800.0,0.08
+changan,changan deepal,2024.0,34999.0,Electric,1000.0,12810.0,0.08
+jeep,jeep grand cherokee,2011.0,230000.0,Gasoline,1001.0,13330.0,0.08
+nissan,nissan kicks,2020.0,34999.0,Gasoline,1000.0,12620.0,0.08
+ford,ford f-150,2020.0,114999.0,Gasoline,1234.0,15610.0,0.08
+dodge,dodge charger,2011.0,104999.0,Gasoline,1000.0,11780.0,0.08
+bmw,bmw ix series,2023.0,14999.0,Electric,2000.0,25520.0,0.08
+kia,kia niro,2022.0,104999.0,Hybrid,1300.0,16140.0,0.08
+volkswagen,volkswagen caddy,2020.0,114999.0,Diesel,1234.0,14610.0,0.08
+kia,kia niro,2020.0,104999.0,Hybrid,1200.0,14870.0,0.08
+volkswagen,volkswagen id 4,2022.0,114999.0,Electric,1950.0,23870.0,0.08
+neta,neta gt,2023.0,14999.0,Electric,1000.0,12980.0,0.08
+mitsubishi,mitsubishi l200,2023.0,54999.0,Diesel,2036.0,24410.0,0.08
+mitsubishi,mitsubishi l200,2015.0,144999.0,Diesel,1000.0,12350.0,0.08
+toyota,toyota camry,2012.0,184999.0,Hybrid,900.0,11150.0,0.08
+hyundai,hyundai sonata,2022.0,5499.0,Hybrid,1300.0,15830.0,0.08
+byd,byd e2,2020.0,114999.0,Electric,950.0,11380.0,0.08
+hyundai,hyundai elantra,2023.0,74999.0,Gasoline,1000.0,12270.0,0.08
+mitsubishi,mitsubishi pajero,2016.0,164999.0,Gasoline,1000.0,12560.0,0.08
+land rover,land rover range rover sport,2020.0,44999.0,Plug-in - Hybrid,4002.0,52940.0,0.08
+toyota,toyota gr,2020.0,14999.0,Gasoline,999.0,12890.0,0.08
+hyundai,hyundai kona,2019.0,230000.0,Electric,1000.0,13040.0,0.08
+mitsubishi,mitsubishi l200,2016.0,184999.0,Diesel,1000.0,12000.0,0.08
+lexus,lexus ct,2012.0,230000.0,Hybrid,1000.0,13230.0,0.08
+hyundai,hyundai kona,2019.0,84999.0,Electric,1256.0,15900.0,0.08
+kia,kia k5,2019.0,94999.0,Hybrid,1234.0,14630.0,0.08
+kia,kia niro,2020.0,74999.0,Hybrid,1000.0,12420.0,0.08
+volkswagen,volkswagen multivan,2018.0,74999.0,Gasoline,1001.0,12620.0,0.08
+kia,kia k5,2016.0,174999.0,Hybrid,999.0,11460.0,0.09
+dodge,dodge charger,2015.0,104999.0,Gasoline,999.0,11360.0,0.09
+neta,neta u,2022.0,14999.0,Electric,1212.0,13290.0,0.09
+kia,kia morning,2021.0,64999.0,Gasoline,699.0,7720.0,0.09
+kia,kia k3,2022.0,114999.0,Gasoline,999.0,11650.0,0.09
+neta,neta v,2022.0,104999.0,Electric,1000.0,11290.0,0.09
+mercedes benz,mercedes benz glc-class,2023.0,54999.0,Mild Hybrid,1000.0,11160.0,0.09
+hyundai,hyundai ioniq,2020.0,104999.0,Hybrid,1234.0,13130.0,0.09
+bmw,bmw x5 series,2024.0,34999.0,Mild Hybrid,1000.0,10560.0,0.09
+tesla,tesla model 3,2023.0,84999.0,Electric,1900.0,20010.0,0.09
+avatr,avatr model 12,2023.0,5499.0,Electric,1000.0,11040.0,0.09
+hyundai,hyundai avante,2021.0,144999.0,Hybrid,1234.0,13070.0,0.09
+toyota,toyota hilux,2021.0,24999.0,Diesel,1000.0,11730.0,0.09
+volkswagen,volkswagen id 4,2023.0,24999.0,Electric,2000.0,22680.0,0.09
+byd,byd yuan,2023.0,14999.0,Electric,1000.0,11630.0,0.09
+kia,kia niro,2021.0,84999.0,Hybrid,1500.0,16150.0,0.09
+honda,honda city,2023.0,44999.0,Gasoline,1000.0,11670.0,0.09
+toyota,toyota camry,2017.0,134999.0,Hybrid,1121.0,12500.0,0.09
+kia,kia niro,2022.0,74999.0,Electric,1500.0,15860.0,0.09
+cadillac,cadillac escalade,2008.0,124999.0,Gasoline,1000.0,11260.0,0.09
+mitsubishi,mitsubishi outlander,2019.0,74999.0,Gasoline,1112.0,12800.0,0.09
+kia,kia morning,2021.0,64999.0,Gasoline,800.0,8670.0,0.09
+kia,kia niro,2022.0,94999.0,Electric,999.0,11380.0,0.09
+kia,kia sportage,2017.0,104999.0,Gasoline,1000.0,11370.0,0.09
+hyundai,hyundai ioniq,2022.0,44999.0,Hybrid,1500.0,16380.0,0.09
+avatr,avatr model 12,2023.0,34999.0,Electric,1000.0,11340.0,0.09
+neta,neta v,2022.0,84999.0,Electric,1000.0,10750.0,0.09
+kia,kia optima,2021.0,44999.0,Gasoline,1000.0,11150.0,0.09
+cadillac,cadillac escalade,2009.0,104999.0,Gasoline,1000.0,9830.0,0.1
+volkswagen,volkswagen id 4,2022.0,114999.0,Electric,1950.0,20520.0,0.1
+hyundai,hyundai kona,2020.0,24999.0,Electric,1499.0,14910.0,0.1
+dongfeng,dongfeng nammi box,2023.0,5499.0,Electric,1200.0,11740.0,0.1
+tesla,tesla model 3,2021.0,44999.0,Electric,1500.0,15260.0,0.1
+neta,neta u,2023.0,24999.0,Electric,1500.0,14330.0,0.1
+kia,kia niro,2022.0,54999.0,Hybrid,1700.0,16670.0,0.1
+volkswagen,volkswagen id 3,2022.0,84999.0,Electric,1400.0,14650.0,0.1
+toyota,toyota yaris,2022.0,5499.0,Gasoline,1200.0,12070.0,0.1
+toyota,toyota corolla,2021.0,54999.0,Gasoline,1250.0,12230.0,0.1
+hyundai,hyundai sonata,2021.0,134999.0,Hybrid,1500.0,15160.0,0.1
+hyundai,hyundai sonata,2012.0,154999.0,Hybrid,700.0,6860.0,0.1
+toyota,toyota corolla,2019.0,134999.0,Gasoline,1234.0,11960.0,0.1
+kia,kia niro,2020.0,54999.0,Hybrid,1500.0,14510.0,0.1
+hyundai,hyundai ioniq,2022.0,34999.0,Hybrid,1500.0,14760.0,0.1
+kia,kia soul,2021.0,94999.0,Electric,999.0,10380.0,0.1
+hyundai,hyundai ioniq,2020.0,124999.0,Hybrid,1500.0,15400.0,0.1
+kia,kia niro ev,2021.0,24999.0,Electric,1500.0,15350.0,0.1
+kia,kia ray,2013.0,74999.0,Electric,600.0,6000.0,0.1
+neta,neta s,2023.0,24999.0,Mild Hybrid,3000.0,30890.0,0.1
+kia,kia picanto,2021.0,84999.0,Gasoline,800.0,8020.0,0.1
+kia,kia picanto,2021.0,5499.0,Gasoline,750.0,7860.0,0.1
+dodge,dodge charger,2016.0,114999.0,Gasoline,1234.0,11930.0,0.1
+polestar,polestar 2,2021.0,44999.0,Electric,2000.0,20850.0,0.1
+byd,byd dolphin,2023.0,44999.0,Electric,1250.0,12430.0,0.1
+volkswagen,volkswagen id 4,2022.0,114999.0,Electric,2000.0,20680.0,0.1
+volkswagen,volkswagen id 4,2022.0,114999.0,Electric,2000.0,19980.0,0.1
+toyota,toyota hilux,2017.0,64999.0,Diesel,1000.0,10270.0,0.1
+neta,neta gt,2023.0,24999.0,Electric,1950.0,20020.0,0.1
+isuzu,isuzu d-max,2022.0,144999.0,Diesel,967.0,9590.0,0.1
+byd,byd qin,2023.0,54999.0,Electric,1000.0,9020.0,0.11
+byd,byd dolphin,2023.0,34999.0,Electric,1350.0,12150.0,0.11
+byd,byd yuan,2022.0,34999.0,Electric,1800.0,16110.0,0.11
+byd,byd dolphin,2023.0,54999.0,Electric,1250.0,11650.0,0.11
+ford,ford escape,2014.0,144999.0,Gasoline,1234.0,11570.0,0.11
+mitsubishi,mitsubishi l200,2022.0,84999.0,Diesel,989.0,8750.0,0.11
+lexus,lexus lx,2015.0,184999.0,Gasoline,2111.0,19050.0,0.11
+ford,ford fusion,2018.0,74999.0,Hybrid,1500.0,13390.0,0.11
+toyota,toyota unknown,2020.0,94999.0,Gasoline,1000.0,9120.0,0.11
+mercedes benz,mercedes benz e-class,2009.0,184999.0,Gasoline,1231.0,11280.0,0.11
+mercedes benz,mercedes benz c-class,2005.0,174999.0,Gasoline,1000.0,8860.0,0.11
+kia,kia niro,2020.0,5499.0,Electric,1450.0,12980.0,0.11
+byd,byd yuan,2022.0,84999.0,Electric,1800.0,16130.0,0.11
+kia,kia cerato,2020.0,94999.0,Gasoline,1112.0,9700.0,0.11
+changan,changan eado,2022.0,44999.0,Electric,1300.0,11680.0,0.11
+toyota,toyota rav 4,2018.0,84999.0,Hybrid,2000.0,17480.0,0.11
+kia,kia niro,2020.0,34999.0,Hybrid,1500.0,13730.0,0.11
+kia,kia ev6,2024.0,5499.0,Electric,1000.0,9490.0,0.11
+kia,kia morning,2021.0,74999.0,Gasoline,800.0,7590.0,0.11
+hyundai,hyundai avante,2018.0,184999.0,Gasoline,1000.0,8770.0,0.11
+hyundai,hyundai sonata,2022.0,94999.0,Hybrid,1800.0,17130.0,0.11
+mazda,mazda 3,2017.0,54999.0,Gasoline,1000.0,9360.0,0.11
+mitsubishi,mitsubishi l200,2011.0,194999.0,Diesel,1000.0,8710.0,0.11
+hyundai,hyundai ioniq,2020.0,5499.0,Hybrid,1500.0,13310.0,0.11
+changan,changan sl03,2023.0,34999.0,Electric,2000.0,18200.0,0.11
+porsche,porsche cayenne,2008.0,194999.0,Gasoline,1234.0,11690.0,0.11
+ford,ford fusion,2014.0,14999.0,Hybrid,1000.0,9340.0,0.11
+ford,ford figo,2019.0,14999.0,Gasoline,1110.0,9990.0,0.11
+toyota,toyota bz,2023.0,14999.0,Electric,1750.0,16420.0,0.11
+byd,byd seagull,2023.0,14999.0,Electric,1250.0,11100.0,0.11
+hyundai,hyundai ioniq,2020.0,34999.0,Hybrid,1500.0,14280.0,0.11
+kia,kia soul,2018.0,104999.0,Electric,1155.0,10610.0,0.11
+toyota,toyota bz,2023.0,14999.0,Electric,1800.0,16220.0,0.11
+toyota,toyota hilux,2017.0,194999.0,Diesel,969.0,8430.0,0.11
+samsung,samsung sm3,2018.0,64999.0,Electric,1500.0,12180.0,0.12
+changan,changan eado ev,2023.0,104999.0,Electric,1500.0,12150.0,0.12
+kia,kia niro,2020.0,5499.0,Hybrid,1700.0,13680.0,0.12
+tesla,tesla model 3,2020.0,64999.0,Electric,1999.0,16830.0,0.12
+ford,ford fusion,2018.0,154999.0,Hybrid,1500.0,12550.0,0.12
+byd,byd han,2022.0,44999.0,Electric,2750.0,23100.0,0.12
+volkswagen,volkswagen golf,2016.0,230000.0,Diesel,999.0,8440.0,0.12
+toyota,toyota prius,2013.0,194999.0,Hybrid,1000.0,8450.0,0.12
+byd,byd seagull,2023.0,24999.0,Electric,1250.0,10730.0,0.12
+byd,byd seagull,2023.0,14999.0,Electric,1500.0,13010.0,0.12
+changan,changan alsvin,2023.0,44999.0,Gasoline,1500.0,12660.0,0.12
+toyota,toyota highlander,2022.0,14999.0,Hybrid,3500.0,28160.0,0.12
+byd,byd dolphin,2022.0,54999.0,Electric,1400.0,11600.0,0.12
+byd,byd e2,2024.0,14999.0,Electric,2100.0,17620.0,0.12
+jeep,jeep wrangler,2022.0,44999.0,Plug-in - Hybrid,2000.0,17100.0,0.12
+byd,byd qin,2022.0,84999.0,Plug-in - Hybrid,1700.0,13710.0,0.12
+hyundai,hyundai kona,2019.0,94999.0,Electric,1700.0,14480.0,0.12
+kia,kia niro ev,2024.0,5499.0,Electric,2500.0,20730.0,0.12
+volkswagen,volkswagen bora,2020.0,94999.0,Electric,1500.0,12070.0,0.12
+hyundai,hyundai ioniq,2020.0,5499.0,Electric,1500.0,12740.0,0.12
+hyundai,hyundai accent,2018.0,104999.0,Gasoline,1113.0,8920.0,0.12
+toyota,toyota hilux,2017.0,230000.0,Diesel,977.0,8430.0,0.12
+hyundai,hyundai sonata,2021.0,94999.0,Hybrid,1900.0,15260.0,0.12
+byd,byd seagull,2023.0,5499.0,Electric,1250.0,10630.0,0.12
+byd,byd dolphin,2022.0,14999.0,Electric,1350.0,10950.0,0.12
+hyundai,hyundai kona,2021.0,54999.0,Electric,2000.0,16200.0,0.12
+kia,kia picanto,2021.0,94999.0,Gasoline,1000.0,8150.0,0.12
+mini,mini coupe,2022.0,44999.0,Electric,2500.0,20250.0,0.12
+great wall,great wall c 30,2011.0,230000.0,Gasoline,550.0,4180.0,0.13
+kia,kia niro ev,2024.0,5499.0,Electric,1500.0,11240.0,0.13
+toyota,toyota hilux,2024.0,44999.0,Diesel,1000.0,7930.0,0.13
+mazda,mazda 3,2018.0,84999.0,Gasoline,1112.0,8880.0,0.13
+mercedes benz,mercedes benz v-class,2004.0,14999.0,Diesel,1000.0,7500.0,0.13
+byd,byd yuan,2023.0,44999.0,Electric,2500.0,18620.0,0.13
+neta,neta v,2022.0,54999.0,Electric,1500.0,11210.0,0.13
+toyota,toyota bz,2023.0,94999.0,Electric,2000.0,15050.0,0.13
+byd,byd e2,2020.0,74999.0,Electric,1250.0,9820.0,0.13
+neta,neta other,2023.0,44999.0,Electric,1950.0,14660.0,0.13
+byd,byd dolphin,2023.0,64999.0,Electric,1700.0,12760.0,0.13
+toyota,toyota yaris,2016.0,154999.0,Gasoline,1200.0,8920.0,0.13
+toyota,toyota corolla,2013.0,154999.0,Gasoline,1100.0,8700.0,0.13
+isuzu,isuzu d-max,2025.0,24999.0,Diesel,3001.0,22730.0,0.13
+mitsubishi,mitsubishi l200,2023.0,34999.0,Diesel,979.0,7690.0,0.13
+mitsubishi,mitsubishi l200,2022.0,94999.0,Diesel,999.0,7930.0,0.13
+kia,kia niro,2020.0,184999.0,Hybrid,1999.0,15250.0,0.13
+dongfeng,dongfeng nammi box,2023.0,14999.0,Electric,1600.0,11970.0,0.13
+jeep,jeep grand cherokee,2011.0,134999.0,Gasoline,2000.0,15030.0,0.13
+kia,kia pegas,2025.0,5499.0,Gasoline,1200.0,8920.0,0.13
+kia,kia morning,2021.0,84999.0,Gasoline,999.0,7870.0,0.13
+bmw,bmw 3 series,2023.0,5499.0,Electric,3200.0,25030.0,0.13
+hyundai,hyundai kona,2023.0,5499.0,Electric,2400.0,18670.0,0.13
+byd,byd qin,2023.0,74999.0,Electric,1500.0,11150.0,0.13
+byd,byd qin,2022.0,34999.0,Electric,1000.0,7700.0,0.13
+opel,opel campo,2021.0,104999.0,Gasoline,999.0,7420.0,0.13
+kia,kia niro,2022.0,94999.0,Hybrid,2200.0,16940.0,0.13
+volkswagen,volkswagen id 6,2021.0,34999.0,Electric,3000.0,22640.0,0.13
+toyota,toyota rav 4,2023.0,24999.0,Plug-in - Hybrid,3500.0,27170.0,0.13
+neta,neta u,2023.0,34999.0,Electric,1800.0,13540.0,0.13
+ford,ford fusion,2014.0,230000.0,Gasoline,1000.0,7510.0,0.13
+byd,byd e2,2022.0,5499.0,Electric,1150.0,8170.0,0.14
+hyundai,hyundai porter,2012.0,5499.0,Diesel,999.0,7160.0,0.14
+lexus,lexus ct,2015.0,54999.0,Hybrid,1700.0,12290.0,0.14
+byd,byd unknown,2023.0,14999.0,Electric,1650.0,11410.0,0.14
+neta,neta other,2023.0,24999.0,Electric,1950.0,13830.0,0.14
+mitsubishi,mitsubishi l200,2011.0,194999.0,Diesel,1234.0,9000.0,0.14
+kia,kia niro,2022.0,84999.0,Hybrid,2500.0,17650.0,0.14
+tesla,tesla model 3,2023.0,24999.0,Electric,2500.0,18140.0,0.14
+hyundai,hyundai avante,2021.0,134999.0,Hybrid,1999.0,13790.0,0.14
+mitsubishi,mitsubishi lancer,2014.0,14999.0,Gasoline,1000.0,7090.0,0.14
+bmw,bmw 4 series,2024.0,5499.0,Electric,6000.0,44030.0,0.14
+bmw,bmw 3 series,2023.0,34999.0,Electric,3350.0,24710.0,0.14
+neta,neta u,2022.0,14999.0,Electric,1900.0,13150.0,0.14
+audi,audi q4 e-tron,2015.0,74999.0,Gasoline,3400.0,24080.0,0.14
+kia,kia niro,2022.0,5499.0,Electric,1800.0,13060.0,0.14
+changan,changan deepal,2023.0,24999.0,Electric,1850.0,13220.0,0.14
+jeep,jeep grand cherokee,2006.0,230000.0,Gasoline,1001.0,6960.0,0.14
+neta,neta other,2023.0,74999.0,Electric,1900.0,13590.0,0.14
+byd,byd e2,2023.0,24999.0,Electric,1390.0,9730.0,0.14
+porsche,porsche cayenne,2003.0,194999.0,Gasoline,1000.0,7100.0,0.14
+mitsubishi,mitsubishi l200,2019.0,174999.0,Diesel,989.0,7250.0,0.14
+honda,honda e:n,2022.0,44999.0,Electric,2200.0,15940.0,0.14
+mg,mg mg 5,2022.0,24999.0,Gasoline,1999.0,14120.0,0.14
+mercedes benz,mercedes benz e-class,2024.0,24999.0,Mild Hybrid,5000.0,34730.0,0.14
+byd,byd yuan,2022.0,94999.0,Electric,2000.0,14170.0,0.14
+byd,byd e2,2023.0,34999.0,Electric,1500.0,10890.0,0.14
+neta,neta u,2021.0,54999.0,Electric,2100.0,14690.0,0.14
+nissan,nissan kicks,2022.0,94999.0,Gasoline,1600.0,11050.0,0.14
+tesla,tesla unknown,2021.0,84999.0,Electric,2000.0,14250.0,0.14
+toyota,toyota prius,2013.0,144999.0,Hybrid,1300.0,9020.0,0.14
+toyota,toyota unknown,2008.0,230000.0,Gasoline,900.0,6410.0,0.14
+dodge,dodge charger,2007.0,134999.0,Gasoline,999.0,7210.0,0.14
+volkswagen,volkswagen caddy,2020.0,5499.0,Diesel,1234.0,8940.0,0.14
+neta,neta gt,2025.0,14999.0,Electric,1225.0,8990.0,0.14
+byd,byd e2,2021.0,64999.0,Electric,1350.0,9210.0,0.15
+volkswagen,volkswagen id 6,2022.0,64999.0,Electric,3100.0,20420.0,0.15
+chevrolet,chevrolet bolt,2023.0,114999.0,Electric,1999.0,13100.0,0.15
+jetour,jetour t2,2025.0,34999.0,Plug-in - Hybrid,1000.0,6570.0,0.15
+neta,neta u,2022.0,24999.0,Electric,2000.0,13380.0,0.15
+neta,neta gt,2023.0,24999.0,Electric,3000.0,19740.0,0.15
+fiat,fiat 500,2016.0,54999.0,Gasoline,1234.0,8360.0,0.15
+byd,byd dolphin,2023.0,24999.0,Electric,1800.0,12010.0,0.15
+kia,kia niro ev,2022.0,64999.0,Electric,2500.0,16300.0,0.15
+bmw,bmw ix series,2023.0,14999.0,Electric,3500.0,24090.0,0.15
+kia,kia niro,2022.0,24999.0,Hybrid,2500.0,17060.0,0.15
+hyundai,hyundai porter,2012.0,5499.0,Diesel,1000.0,6710.0,0.15
+toyota,toyota bz,2024.0,5499.0,Electric,3500.0,23120.0,0.15
+volkswagen,volkswagen id 4,2022.0,84999.0,Electric,3000.0,20290.0,0.15
+byd,byd e2,2021.0,64999.0,Electric,1850.0,12350.0,0.15
+toyota,toyota camry,2008.0,144999.0,Hybrid,1000.0,6520.0,0.15
+byd,byd seagull,2023.0,14999.0,Electric,1500.0,10260.0,0.15
+kia,kia rio,2020.0,64999.0,Gasoline,1234.0,8040.0,0.15
+kia,kia niro,2022.0,64999.0,Electric,2500.0,16260.0,0.15
+chevrolet,chevrolet groove,2024.0,5499.0,Gasoline,2500.0,16500.0,0.15
+kia,kia sportage,2019.0,64999.0,Gasoline,2200.0,14260.0,0.15
+chevrolet,chevrolet bolt,2022.0,14999.0,Electric,1999.0,13390.0,0.15
+kia,kia niro,2022.0,64999.0,Electric,2500.0,16480.0,0.15
+tesla,tesla model 3,2023.0,24999.0,Electric,2700.0,17970.0,0.15
+kia,kia k5,2021.0,84999.0,Gasoline,1900.0,12450.0,0.15
+kia,kia niro,2022.0,34999.0,Electric,2500.0,16340.0,0.15
+neta,neta u,2022.0,74999.0,Electric,2200.0,14510.0,0.15
+neta,neta u,2022.0,44999.0,Electric,2250.0,14820.0,0.15
+volkswagen,volkswagen unknown,2023.0,24999.0,Electric,2400.0,14690.0,0.16
+byd,byd e2,2021.0,64999.0,Electric,2000.0,12320.0,0.16
+toyota,toyota hilux,2020.0,154999.0,Diesel,966.0,5860.0,0.16
+byd,byd yuan,2022.0,5499.0,Electric,2000.0,12500.0,0.16
+volkswagen,volkswagen caddy,2016.0,230000.0,Diesel,1234.0,7780.0,0.16
+neta,neta u,2023.0,44999.0,Electric,2300.0,14680.0,0.16
+hyundai,hyundai ioniq,2020.0,54999.0,Hybrid,2500.0,15240.0,0.16
+lincoln,lincoln mkz,2014.0,104999.0,Hybrid,2000.0,12540.0,0.16
+volkswagen,volkswagen golf,2020.0,84999.0,Electric,1900.0,11880.0,0.16
+byd,byd seagull,2023.0,34999.0,Electric,1700.0,10890.0,0.16
+byd,byd dolphin,2022.0,5499.0,Electric,1800.0,11010.0,0.16
+ford,ford focus,2006.0,230000.0,Gasoline,789.0,5020.0,0.16
+chevrolet,chevrolet bolt,2021.0,34999.0,Electric,1999.0,12410.0,0.16
+bmw,bmw ix series,2023.0,34999.0,Electric,3860.0,24380.0,0.16
+hyundai,hyundai ioniq,2021.0,44999.0,Hybrid,2500.0,16010.0,0.16
+neta,neta u,2022.0,24999.0,Electric,2250.0,13920.0,0.16
+hyundai,hyundai kona,2020.0,5499.0,Electric,2200.0,13610.0,0.16
+toyota,toyota prius,2013.0,74999.0,Hybrid,1400.0,8490.0,0.16
+changan,changan e-star,2021.0,44999.0,Electric,1400.0,8170.0,0.17
+changan,changan e-star,2023.0,54999.0,Electric,1500.0,8760.0,0.17
+hyundai,hyundai ioniq,2022.0,64999.0,Hybrid,2900.0,16900.0,0.17
+mercedes benz,mercedes benz e-class,1988.0,230000.0,Gasoline,600.0,3620.0,0.17
+hyundai,hyundai ioniq,2020.0,144999.0,Hybrid,2500.0,14850.0,0.17
+kia,kia picanto,2023.0,5499.0,Gasoline,1500.0,8830.0,0.17
+tesla,tesla model 3,2023.0,14999.0,Electric,2700.0,15450.0,0.17
+toyota,toyota camry,2015.0,124999.0,Hybrid,2200.0,12730.0,0.17
+mercedes benz,mercedes benz e-class,2001.0,230000.0,Gasoline,1000.0,5960.0,0.17
+volkswagen,volkswagen tiguan,2009.0,230000.0,Gasoline,1234.0,7140.0,0.17
+hyundai,hyundai sonata,2018.0,174999.0,Hybrid,2000.0,11490.0,0.17
+kia,kia morning,2021.0,54999.0,Gasoline,1500.0,8810.0,0.17
+neta,neta u,2022.0,14999.0,Electric,3200.0,18740.0,0.17
+hongqi,hongqi e-qm5,2023.0,5499.0,Electric,3500.0,20240.0,0.17
+neta,neta u,2022.0,64999.0,Electric,2100.0,12140.0,0.17
+changan,changan alsvin,2020.0,5499.0,Gasoline,1500.0,9010.0,0.17
+chevrolet,chevrolet bolt,2023.0,34999.0,Electric,2500.0,14860.0,0.17
+neta,neta v,2022.0,44999.0,Electric,2000.0,11580.0,0.17
+tesla,tesla model y,2021.0,64999.0,Electric,3500.0,20600.0,0.17
+kia,kia ev6,2022.0,44999.0,Electric,3999.0,22910.0,0.17
+dongfeng,dongfeng s60,2022.0,24999.0,Electric,2200.0,12590.0,0.17
+neta,neta u,2022.0,84999.0,Electric,3000.0,16300.0,0.18
+toyota,toyota prius,2018.0,84999.0,Hybrid,2200.0,12320.0,0.18
+byd,byd e2,2021.0,44999.0,Electric,2300.0,12760.0,0.18
+byd,byd qin,2023.0,54999.0,Electric,1500.0,8340.0,0.18
+mercedes benz,mercedes benz e-class,2024.0,5499.0,Mild Hybrid,5000.0,27500.0,0.18
+gmc,gmc other,2009.0,5499.0,Mild Hybrid,1000.0,5420.0,0.18
+neta,neta u,2023.0,84999.0,Electric,2600.0,14210.0,0.18
+byd,byd yuan,2023.0,74999.0,Electric,2899.0,16490.0,0.18
+neta,neta other,2023.0,34999.0,Electric,2500.0,13840.0,0.18
+kia,kia niro,2022.0,24999.0,Hybrid,3000.0,17130.0,0.18
+neta,neta other,2023.0,14999.0,Electric,3200.0,17860.0,0.18
+byd,byd unknown,2023.0,44999.0,Electric,1490.0,8370.0,0.18
+chevrolet,chevrolet cobalt,2018.0,104999.0,Gasoline,1900.0,10630.0,0.18
+toyota,toyota hilux,2023.0,154999.0,Diesel,966.0,5290.0,0.18
+toyota,toyota hilux,2010.0,230000.0,Diesel,979.0,5270.0,0.19
+volkswagen,volkswagen id 4,2022.0,64999.0,Electric,4000.0,20710.0,0.19
+kia,kia cerato,2011.0,134999.0,Gasoline,1234.0,6510.0,0.19
+byd,byd qin,2022.0,24999.0,Electric,1500.0,7890.0,0.19
+byd,byd destroyer 05,2025.0,14999.0,Plug-in - Hybrid,3000.0,15640.0,0.19
+neta,neta v,2022.0,64999.0,Electric,1500.0,7960.0,0.19
+byd,byd seagull,2021.0,34999.0,Electric,2200.0,11660.0,0.19
+neta,neta u,2023.0,44999.0,Electric,2500.0,13390.0,0.19
+toyota,toyota bz,2023.0,24999.0,Electric,3500.0,18760.0,0.19
+hyundai,hyundai kona,2020.0,84999.0,Electric,2500.0,13460.0,0.19
+kia,kia k3,2021.0,24999.0,Gasoline,2250.0,12060.0,0.19
+hyundai,hyundai avante,2021.0,24999.0,Hybrid,1700.0,9140.0,0.19
+kia,kia niro,2022.0,94999.0,Electric,3000.0,15400.0,0.19
+byd,byd f0,2015.0,194999.0,Gasoline,2800.0,14510.0,0.19
+kia,kia k3,2022.0,64999.0,Gasoline,2000.0,10750.0,0.19
+suzuki,suzuki grand vitara,2008.0,184999.0,Gasoline,1000.0,5260.0,0.19
+toyota,toyota unknown,2014.0,230000.0,Diesel,989.0,4920.0,0.2
+toyota,toyota hilux,2023.0,64999.0,Diesel,993.0,4900.0,0.2
+hummer,hummer h3t,2009.0,134999.0,Gasoline,1333.0,6550.0,0.2
+kia,kia k3,2021.0,14999.0,Gasoline,2100.0,10730.0,0.2
+mazda,mazda 3,2013.0,174999.0,Gasoline,1500.0,7580.0,0.2
+hyundai,hyundai avante,2021.0,74999.0,Hybrid,2600.0,12740.0,0.2
+neta,neta u,2022.0,34999.0,Electric,3200.0,15820.0,0.2
+hyundai,hyundai kona,2020.0,124999.0,Electric,3000.0,15370.0,0.2
+jac,jac other,2021.0,14999.0,Diesel,3000.0,14880.0,0.2
+byd,byd qin,2022.0,24999.0,Electric,1850.0,9330.0,0.2
+mercedes benz,mercedes benz e-class,2024.0,5499.0,Mild Hybrid,5000.0,25030.0,0.2
+byd,byd e2,2022.0,64999.0,Electric,2000.0,10120.0,0.2
+neta,neta other,2023.0,24999.0,Electric,2400.0,12060.0,0.2
+kia,kia rio,2013.0,84999.0,Gasoline,1200.0,5660.0,0.21
+neta,neta gt,2023.0,34999.0,Electric,2000.0,9520.0,0.21
+volkswagen,volkswagen golf,2019.0,54999.0,Electric,2500.0,11710.0,0.21
+geely,geely gx2,2014.0,14999.0,Gasoline,3300.0,16060.0,0.21
+toyota,toyota prius,2015.0,164999.0,Hybrid,2000.0,9610.0,0.21
+byd,byd e2,2023.0,34999.0,Electric,2000.0,9540.0,0.21
+honda,honda odyssey,2005.0,230000.0,Gasoline,1000.0,4720.0,0.21
+volkswagen,volkswagen lavida,2021.0,64999.0,Electric,2350.0,11310.0,0.21
+byd,byd seagull,2024.0,64999.0,Electric,3100.0,14660.0,0.21
+byd,byd e2,2023.0,34999.0,Electric,1250.0,6070.0,0.21
+dodge,dodge ram,2019.0,124999.0,Gasoline,6000.0,27930.0,0.21
+kia,kia k3,2022.0,54999.0,Gasoline,2500.0,11630.0,0.21
+toyota,toyota rav 4,2024.0,5499.0,Hybrid,5500.0,25700.0,0.21
+kia,kia niro,2021.0,54999.0,Electric,3200.0,14240.0,0.22
+byd,byd seagull,2023.0,14999.0,Electric,2800.0,12900.0,0.22
+toyota,toyota hilux,2024.0,5499.0,Diesel,1000.0,4500.0,0.22
+gmc,gmc envoy,2002.0,230000.0,Gasoline,750.0,3420.0,0.22
+kia,kia niro,2022.0,74999.0,Electric,3000.0,13800.0,0.22
+volkswagen,volkswagen bora,2020.0,54999.0,Electric,2500.0,11400.0,0.22
+kia,kia niro,2022.0,44999.0,Electric,3500.0,16110.0,0.22
+kia,kia k3,2022.0,74999.0,Gasoline,2500.0,11370.0,0.22
+neta,neta other,2023.0,94999.0,Electric,3500.0,15510.0,0.23
+honda,honda accord,2013.0,230000.0,Hybrid,1800.0,7680.0,0.23
+toyota,toyota hilux,2019.0,104999.0,Diesel,998.0,4350.0,0.23
+neta,neta u,2023.0,24999.0,Electric,3200.0,14140.0,0.23
+lexus,lexus ct,2014.0,94999.0,Hybrid,2500.0,10780.0,0.23
+kia,kia morning,2021.0,74999.0,Gasoline,1600.0,6990.0,0.23
+kia,kia morning,2021.0,84999.0,Gasoline,2000.0,8850.0,0.23
+hyundai,hyundai sonata,2012.0,104999.0,Gasoline,1300.0,5640.0,0.23
+toyota,toyota camry,2006.0,24999.0,Gasoline,1234.0,5400.0,0.23
+kia,kia morning,2021.0,94999.0,Gasoline,2000.0,8540.0,0.23
+nissan,nissan sunny,2016.0,230000.0,Gasoline,1500.0,6530.0,0.23
+hyundai,hyundai avante,2002.0,154999.0,Gasoline,800.0,3420.0,0.23
+volkswagen,volkswagen id 3,2022.0,34999.0,Electric,3400.0,14590.0,0.23
+neta,neta u,2021.0,94999.0,Electric,3500.0,15420.0,0.23
+ford,ford fusion,2013.0,84999.0,Hybrid,2200.0,9720.0,0.23
+bmw,bmw 3 series,2023.0,34999.0,Gasoline,5000.0,20680.0,0.24
+mitsubishi,mitsubishi lancer,2016.0,154999.0,Gasoline,2000.0,8240.0,0.24
+byd,byd seagull,2023.0,44999.0,Electric,2250.0,9410.0,0.24
+chevrolet,chevrolet tahoe,2019.0,104999.0,Gasoline,7000.0,28780.0,0.24
+mercedes benz,mercedes benz e-class,1996.0,230000.0,Gasoline,999.0,4190.0,0.24
+changan,changan e-star,2022.0,34999.0,Electric,2000.0,8230.0,0.24
+neta,neta gt,2023.0,24999.0,Electric,2250.0,9320.0,0.24
+toyota,toyota camry,2019.0,5499.0,Hybrid,3400.0,14400.0,0.24
+nissan,nissan versa,2020.0,94999.0,Gasoline,8250.0,33970.0,0.24
+toyota,toyota camry,2017.0,104999.0,Hybrid,3300.0,13880.0,0.24
+toyota,toyota camry,2015.0,230000.0,Gasoline,2500.0,10530.0,0.24
+kia,kia morning,2021.0,34999.0,Gasoline,2000.0,8200.0,0.24
+toyota,toyota hilux,1996.0,230000.0,Diesel,999.0,3950.0,0.25
+byd,byd qin,2025.0,5499.0,Plug-in - Hybrid,4400.0,17850.0,0.25
+kia,kia morning,2021.0,84999.0,Gasoline,1999.0,7900.0,0.25
+kia,kia niro,2020.0,64999.0,Hybrid,4000.0,15710.0,0.25
+dodge,dodge ram,2017.0,114999.0,Gasoline,5000.0,20150.0,0.25
+jeep,jeep patriot,2014.0,74999.0,Gasoline,3000.0,11800.0,0.25
+mercedes benz,mercedes benz e-class,1997.0,114999.0,Gasoline,600.0,2420.0,0.25
+nissan,nissan primera,2000.0,230000.0,Gasoline,700.0,2850.0,0.25
+byd,byd qin,2022.0,24999.0,Electric,1850.0,7530.0,0.25
+chevrolet,chevrolet camaro,2011.0,144999.0,Gasoline,2000.0,7960.0,0.25
+volkswagen,volkswagen lavida,2020.0,64999.0,Electric,2800.0,11190.0,0.25
+bmw,bmw 3 series,2008.0,124999.0,Gasoline,2900.0,11530.0,0.25
+kia,kia niro ev,2022.0,24999.0,Electric,4000.0,15760.0,0.25
+toyota,toyota c-hr,2019.0,74999.0,Hybrid,3500.0,14080.0,0.25
+volkswagen,volkswagen golf,2016.0,114999.0,Electric,2350.0,9030.0,0.26
+kia,kia niro,2020.0,94999.0,Hybrid,4000.0,15410.0,0.26
+mitsubishi,mitsubishi lancer,2017.0,230000.0,Gasoline,2000.0,7800.0,0.26
+hyundai,hyundai avante,1997.0,5499.0,Gasoline,700.0,2670.0,0.26
+toyota,toyota unknown,2009.0,230000.0,Hybrid,2100.0,8130.0,0.26
+kia,kia spectra,2021.0,104999.0,Gasoline,2500.0,9790.0,0.26
+neta,neta unknown,2023.0,44999.0,Electric,2750.0,10560.0,0.26
+kia,kia niro ev,2022.0,44999.0,Electric,4000.0,15400.0,0.26
+volkswagen,volkswagen id 4,2021.0,14999.0,Electric,5000.0,19450.0,0.26
+toyota,toyota hilux,2022.0,5499.0,Diesel,977.0,3780.0,0.26
+kia,kia lotze,2009.0,164999.0,Gasoline,1250.0,4650.0,0.27
+mercedes benz,mercedes benz c-class,2024.0,34999.0,Mild Hybrid,5000.0,18680.0,0.27
+kia,kia niro,2021.0,74999.0,Hybrid,4500.0,16540.0,0.27
+toyota,toyota prius,2010.0,154999.0,Hybrid,2226.0,8290.0,0.27
+kia,kia niro,2020.0,124999.0,Hybrid,4000.0,15080.0,0.27
+lexus,lexus rx,2025.0,230000.0,Hybrid,6000.0,22210.0,0.27
+volkswagen,volkswagen id 4,2021.0,24999.0,Electric,5000.0,18800.0,0.27
+foton,foton c2,2009.0,124999.0,Gasoline,1500.0,5570.0,0.27
+toyota,toyota rav 4,2023.0,44999.0,Hybrid,6500.0,24180.0,0.27
+chevrolet,chevrolet silverado,2021.0,94999.0,Diesel,5000.0,18480.0,0.27
+mitsubishi,mitsubishi l200,2023.0,74999.0,Diesel,5600.0,19740.0,0.28
+hyundai,hyundai tucson,2009.0,5499.0,Gasoline,1700.0,6010.0,0.28
+dodge,dodge ram,2020.0,134999.0,Diesel,9000.0,31590.0,0.28
+kia,kia morning,2021.0,5499.0,Gasoline,2000.0,7250.0,0.28
+honda,honda e:n,2022.0,74999.0,Electric,4600.0,16380.0,0.28
+mercedes benz,mercedes benz e-class,2021.0,54999.0,Mild Hybrid,9090.0,32840.0,0.28
+kia,kia k8,2022.0,84999.0,Hybrid,5000.0,18010.0,0.28
+hyundai,hyundai avante,2021.0,74999.0,Gasoline,3200.0,11390.0,0.28
+honda,honda civic,2003.0,230000.0,Gasoline,1400.0,4960.0,0.28
+hyundai,hyundai ioniq,2018.0,114999.0,Hybrid,3500.0,12060.0,0.29
+hyundai,hyundai kona,2023.0,54999.0,Electric,4800.0,16760.0,0.29
+hyundai,hyundai avante,2021.0,54999.0,Gasoline,3200.0,11030.0,0.29
+hyundai,hyundai avante,1997.0,154999.0,Gasoline,800.0,2770.0,0.29
+mercedes benz,mercedes benz e-class,1995.0,124999.0,Gasoline,1000.0,3490.0,0.29
+kia,kia sorento,2021.0,74999.0,Hybrid,6500.0,22080.0,0.29
+neta,neta u,2023.0,44999.0,Electric,3500.0,12010.0,0.29
+mitsubishi,mitsubishi lancer,1997.0,230000.0,Gasoline,600.0,2100.0,0.29
+chevrolet,chevrolet spark,2014.0,94999.0,Gasoline,1500.0,5220.0,0.29
+volkswagen,volkswagen id 4,2022.0,184999.0,Electric,5500.0,19070.0,0.29
+nissan,nissan sunny,2010.0,184999.0,Gasoline,1200.0,4130.0,0.29
+kia,kia picanto,2019.0,104999.0,Gasoline,2300.0,8050.0,0.29
+hummer,hummer h2,2003.0,164999.0,Gasoline,1234.0,4260.0,0.29
+kia,kia sorento,2022.0,54999.0,Hybrid,6600.0,22640.0,0.29
+neta,neta v,2022.0,34999.0,Electric,2500.0,8580.0,0.29
+byd,byd qin,2023.0,54999.0,Electric,2700.0,9170.0,0.29
+kia,kia k3,2021.0,74999.0,Gasoline,3200.0,10980.0,0.29
+chevrolet,chevrolet aveo,2018.0,114999.0,Gasoline,2000.0,6960.0,0.29
+hyundai,hyundai avante,2021.0,44999.0,Hybrid,5000.0,16530.0,0.3
+mitsubishi,mitsubishi l200,2005.0,5499.0,Diesel,1500.0,5060.0,0.3
+toyota,toyota corolla,1995.0,230000.0,Gasoline,600.0,1990.0,0.3
+honda,honda civic,1995.0,154999.0,Gasoline,700.0,2360.0,0.3
+bmw,bmw 3 series,1998.0,174999.0,Gasoline,700.0,2330.0,0.3
+kia,kia niro,2020.0,230000.0,Hybrid,4200.0,14220.0,0.3
+hyundai,hyundai sonata,2022.0,54999.0,Hybrid,5000.0,16650.0,0.3
+honda,honda civic,2000.0,5499.0,Gasoline,1000.0,3320.0,0.3
+land rover,land rover range rover,2022.0,124999.0,Plug-in - Hybrid,17000.0,57230.0,0.3
+hyundai,hyundai avante,1996.0,230000.0,Gasoline,700.0,2280.0,0.31
+kia,kia k3,2022.0,74999.0,Gasoline,4000.0,12900.0,0.31
+kia,kia k3,2021.0,64999.0,Gasoline,3500.0,11470.0,0.31
+mahindra,mahindra xuv400,2018.0,84999.0,Gasoline,4750.0,15390.0,0.31
+byd,byd yuan,2023.0,24999.0,Electric,5000.0,16220.0,0.31
+honda,honda civic,2024.0,154999.0,Gasoline,3400.0,10830.0,0.31
+byd,byd seal,2025.0,230000.0,Plug-in - Hybrid,5200.0,16780.0,0.31
+bmw,bmw 3 series,2010.0,144999.0,Gasoline,3200.0,10160.0,0.31
+hyundai,hyundai kona,2019.0,124999.0,Electric,4700.0,15090.0,0.31
+mg,mg t60,2021.0,174999.0,Diesel,9500.0,30300.0,0.31
+tesla,tesla model 3,2021.0,94999.0,Electric,5300.0,16870.0,0.31
+volkswagen,volkswagen golf,1985.0,124999.0,Gasoline,550.0,1760.0,0.31
+toyota,toyota camry,2017.0,34999.0,Hybrid,5000.0,16130.0,0.31
+hyundai,hyundai sonata,2005.0,164999.0,Gasoline,1000.0,3210.0,0.31
+kia,kia rio,2016.0,134999.0,Gasoline,2000.0,6510.0,0.31
+mitsubishi,mitsubishi lancer,2016.0,54999.0,Gasoline,2500.0,8100.0,0.31
+mercedes benz,mercedes benz e-class,1981.0,230000.0,Gasoline,900.0,2920.0,0.31
+toyota,toyota hilux,2022.0,104999.0,Diesel,977.0,3200.0,0.31
+hyundai,hyundai avante,1997.0,230000.0,Gasoline,650.0,2060.0,0.32
+cadillac,cadillac bls,2007.0,154999.0,Gasoline,2000.0,6330.0,0.32
+ford,ford fusion,2013.0,134999.0,Gasoline,2500.0,7850.0,0.32
+chrysler,chrysler neon,1997.0,104999.0,Gasoline,900.0,2850.0,0.32
+byd,byd yuan,2023.0,5499.0,Electric,6000.0,18990.0,0.32
+chery,chery qq,2016.0,94999.0,Gasoline,2500.0,7900.0,0.32
+mercedes benz,mercedes benz e-class,1995.0,114999.0,Gasoline,1200.0,3750.0,0.32
+chery,chery other,2011.0,34999.0,Gasoline,2500.0,7740.0,0.32
+chevrolet,chevrolet menlo,2022.0,194999.0,Electric,3500.0,10990.0,0.32
+toyota,toyota camry,2019.0,104999.0,Hybrid,5500.0,17210.0,0.32
+honda,honda civic,1999.0,5499.0,Gasoline,900.0,2830.0,0.32
+chrysler,chrysler 300,2007.0,230000.0,Gasoline,2003.0,6290.0,0.32
+toyota,toyota camry,2009.0,230000.0,Hybrid,2500.0,7510.0,0.33
+kia,kia picanto,2009.0,14999.0,Gasoline,1000.0,3040.0,0.33
+baic,baic senova x series,2019.0,54999.0,Gasoline,4500.0,13820.0,0.33
+hyundai,hyundai avante,2000.0,194999.0,Gasoline,1100.0,3370.0,0.33
+toyota,toyota hilux,1991.0,5499.0,Diesel,1300.0,3910.0,0.33
+ssangyong,ssangyong korando,2014.0,124999.0,Gasoline,3300.0,10020.0,0.33
+dodge,dodge ram,2006.0,114999.0,Gasoline,3000.0,9140.0,0.33
+fiat,fiat 127,2006.0,74999.0,Gasoline,900.0,2730.0,0.33
+mitsubishi,mitsubishi lancer,2016.0,230000.0,Gasoline,2500.0,7500.0,0.33
+kia,kia pride,2010.0,184999.0,Gasoline,1800.0,5430.0,0.33
+neta,neta gt,2023.0,5499.0,Electric,4200.0,12800.0,0.33
+hyundai,hyundai veloster,2012.0,124999.0,Gasoline,5200.0,15780.0,0.33
