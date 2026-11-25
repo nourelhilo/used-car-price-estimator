@@ -123,7 +123,7 @@ def api_estimate():
         return jsonify(error="Year or mileage is out of range."), 400
 
     info = CATALOGUE[model]
-    details = {"body_type": info["body"]}
+    details = {}
     if data.get("fuel") in FUELS:
         details["fuel_type"] = data["fuel"]
     if data.get("condition") in CONDITIONS:

@@ -32,7 +32,7 @@ price, its 80% range, and real ads for the same model plotted on the same price 
 see at a glance whether the estimate makes sense. The sidebar also opens a **Market** page (how the
 most-listed models lose value, prices by fuel, the most-listed makes) and an **About** page
 (accuracy on held-out ads, the four models compared, and the limits).
-Fuel, condition and city are optional.
+Fuel, condition and city are optional. A detail you leave out isn't treated as "unknown": the estimate averages over the real ads for that model, so a blank fuel on a Prius counts as mostly hybrid.
 
 No Python server handy? `python export_web.py` writes a static copy to `web/`. The Ridge
 model is a linear formula, so its coefficients go into `web/data.json` and the page computes the

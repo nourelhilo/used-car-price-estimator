@@ -14,9 +14,10 @@ import math
 import sys
 
 import joblib
+import numpy as np
 import pandas as pd
 
-from features import FEATURES, MODEL_PATH, UNKNOWN, prepare_features
+from features import FEATURES, MILEAGE_200K_PLUS, MODEL_PATH, RESULTS_DIR
 
 # CLI flag -> (feature column, help text)
 OPTIONAL = {
@@ -49,19 +50,49 @@ def load_bundle():
     return joblib.load(MODEL_PATH)
 
 
+POOL_MIN = 10
+_LISTINGS = None
+
+
+def reference_pool(make, model):
+    """Real ads used to fill in details the user did not give.
+
+    The model's own ads; topped up with the same make, then everything, when there are
+    fewer than POOL_MIN of them.
+    """
+    global _LISTINGS
+    if _LISTINGS is None:
+        _LISTINGS = pd.read_csv(RESULTS_DIR / "clean_listings.csv")
+    df = _LISTINGS
+    pool = df[df["model"] == model]
+    if len(pool) < POOL_MIN:
+        pool = pd.concat([pool, df[(df["make"] == make) & (df["model"] != model)]])
+    if len(pool) < POOL_MIN:
+        pool = df
+    return pool
+
+
 def estimate(bundle, make, model, year, mileage, plus=False, seats=None, details=None):
     """Price one car. make/model are keys from the bundle, e.g. 'toyota' and 'toyota prius'.
 
-    mileage may be None when only "200,000+ km" is known (plus=True).
+    mileage may be None when only "200,000+ km" is known (plus=True). Details the user
+    leaves out (fuel, condition, city, ...) are not set to "Unknown", which the model barely
+    saw in training. Instead the estimate is averaged (in log price) over the real ads for
+    this model, so a missing detail takes the mix that is typical for the model.
     Returns the estimate, the 80% range and caveats.
     """
     plus = bool(plus or (mileage is not None and mileage >= 200_000))
-    row = {"make": make, "model": model[len(make) + 1:], "year": year, "mileage": mileage,
-           "mileage_200k_plus": plus, "seats": seats}
-    for column in bundle["choices"]:
-        row[column] = (details or {}).get(column) or UNKNOWN
-    car = prepare_features(pd.DataFrame([row]))[FEATURES]
-    price = float(bundle["model"].predict(car)[0])
+    cars = reference_pool(make, model)[FEATURES].copy()
+    cars["make"], cars["model"] = make, model
+    cars["year"] = float(year)
+    cars["mileage"] = float(MILEAGE_200K_PLUS if mileage is None else mileage)
+    cars["mileage_200k_plus"] = int(plus)
+    if seats is not None:
+        cars["seats"] = float(seats)
+    for column, value in (details or {}).items():
+        if value:
+            cars[column] = value
+    price = float(np.exp(np.mean(np.log(bundle["model"].predict(cars)))))
     lo_f, hi_f = bundle["band"]
 
     notes = []

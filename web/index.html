@@ -38,8 +38,6 @@
   /* ---------- left panel ---------- */
   .controls { display: flex; flex-direction: column; gap: 22px; padding: 8px 2px 4px; min-width: 0; }
   h2 { margin: 0 0 12px; font-size: 1.22rem; font-weight: 600; display: flex; align-items: center; gap: 10px; }
-  .hint { width: 18px; height: 18px; border: 1.6px solid var(--muted); border-radius: 4px; color: var(--muted);
-          font-size: .7rem; display: grid; place-items: center; cursor: help; font-weight: 700; }
   .tiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
   .tile { background: var(--tile); border: 0; border-radius: var(--r-md); padding: 10px 4px 8px; cursor: pointer;
           display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: .82rem; font-weight: 500;
@@ -77,7 +75,11 @@
                       border: 5px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
 
   .opt-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
-  .opt-row.four { grid-template-columns: repeat(4, 1fr) 1.2fr; }
+  .opt-row.four { grid-template-columns: repeat(4, 1fr); }
+  .opt { display: grid; grid-template-columns: 3.6em minmax(0, 1fr); align-items: center; gap: 10px; }
+  .opt + .opt { margin-top: 8px; }
+  .opt-label { font-size: .8rem; font-weight: 600; color: var(--muted); }
+  .field.city { max-width: 50%; }
   .opt-row .chip { height: 38px; font-size: .8rem; }
   .opt-row .field select { height: 38px; font-size: .8rem; border-radius: var(--r-sm); padding-left: 12px; }
   .opt-row .field::after { top: 15px; right: 14px; }
@@ -202,7 +204,9 @@
     .dash { padding: 22px 20px; gap: 18px; }
     .ads li { grid-template-columns: 44px minmax(0, 1fr) auto; }
     .ads .diff { display: none; }
-    .opt-row, .opt-row.four { grid-template-columns: repeat(3, 1fr); }
+    .opt-row { grid-template-columns: repeat(3, 1fr); }
+    .opt-row.four { grid-template-columns: repeat(2, 1fr); }
+    .field.city { max-width: none; }
     .pickers { grid-template-columns: 1fr; }
     .total strong { font-size: 1.6rem; }
   }
@@ -229,7 +233,7 @@
 
   <form class="controls v-estimate" id="form" onsubmit="return false">
     <section>
-      <h2>Choose a body type <span class="hint" title="Narrows the make and model lists.">i</span></h2>
+      <h2>Choose a body type</h2>
       <div class="tiles" role="group" aria-label="Body type">
         <button type="button" class="tile" data-body="all" aria-pressed="true">
           <svg viewBox="0 0 64 34"><g fill="#4a565b"><circle cx="16" cy="12" r="5"/><circle cx="32" cy="12" r="5"/><circle cx="48" cy="12" r="5"/><circle cx="24" cy="24" r="5"/><circle cx="40" cy="24" r="5"/></g></svg>All</button>
@@ -245,7 +249,7 @@
     </section>
 
     <section>
-      <h2>Choose make and model <span class="hint" title="Only models with ads in the data are listed.">i</span></h2>
+      <h2>Choose make and model</h2>
       <div class="pickers">
         <label class="field"><small>Make</small><select id="make" aria-label="Make"></select></label>
         <label class="field"><small>Model</small><select id="model" aria-label="Model"></select></label>
@@ -254,7 +258,7 @@
 
     <section>
       <div class="head-row">
-        <h2>Model year <span class="hint" title="Faded years have no ads for this model, so the estimate leans on similar years.">i</span></h2>
+        <h2>Model year</h2>
         <div class="pager"><button type="button" id="prev" aria-label="Earlier years">‹</button><span id="span"></span><button type="button" id="next" aria-label="Later years">›</button></div>
       </div>
       <div class="years" id="years" role="group" aria-label="Model year"></div>
@@ -269,13 +273,22 @@
     </section>
 
     <section>
-      <h2>Fuel and condition <span class="hint" title="Optional. Leave unselected if you are not sure.">i</span></h2>
-      <div class="opt-row" id="fuel" role="group" aria-label="Fuel type">
-        <button type="button" class="chip" data-value="Gasoline" aria-pressed="false">Gasoline</button><button type="button" class="chip" data-value="Hybrid" aria-pressed="false">Hybrid</button><button type="button" class="chip" data-value="Electric" aria-pressed="false">Electric</button><button type="button" class="chip" data-value="Plug-in - Hybrid" aria-pressed="false">Plug-in</button><button type="button" class="chip" data-value="Diesel" aria-pressed="false">Diesel</button>
+      <h2>Optional details</h2>
+      <div class="opt">
+        <span class="opt-label" id="fuel-label">Fuel</span>
+        <div class="opt-row" id="fuel" role="group" aria-labelledby="fuel-label">
+          <button type="button" class="chip" data-value="Gasoline" aria-pressed="false">Gasoline</button><button type="button" class="chip" data-value="Hybrid" aria-pressed="false">Hybrid</button><button type="button" class="chip" data-value="Electric" aria-pressed="false">Electric</button><button type="button" class="chip" data-value="Plug-in - Hybrid" aria-pressed="false">Plug-in</button><button type="button" class="chip" data-value="Diesel" aria-pressed="false">Diesel</button>
+        </div>
       </div>
-      <div class="opt-row four" id="condition" role="group" aria-label="Body condition" style="margin-top:8px">
-        <button type="button" class="chip" data-value="Excellent" aria-pressed="false">Excellent</button><button type="button" class="chip" data-value="Good" aria-pressed="false">Good</button><button type="button" class="chip" data-value="Fair" aria-pressed="false">Fair</button><button type="button" class="chip" data-value="Poor" aria-pressed="false">Poor</button>
-        <label class="field"><select id="city" aria-label="City"><option value="">Any city</option><option>Ajloun</option><option>Al Karak</option><option>Amman</option><option>Aqaba</option><option>Irbid</option><option>Jerash</option><option>Jordan Valley</option><option>Ma&#39;an</option><option>Madaba</option><option>Mafraq</option><option>Ramtha</option><option>Salt</option><option>Tafila</option><option>Zarqa</option></select></label>
+      <div class="opt">
+        <span class="opt-label" id="cond-label">Body</span>
+        <div class="opt-row four" id="condition" role="group" aria-labelledby="cond-label">
+          <button type="button" class="chip" data-value="Excellent" aria-pressed="false">Excellent</button><button type="button" class="chip" data-value="Good" aria-pressed="false">Good</button><button type="button" class="chip" data-value="Fair" aria-pressed="false">Fair</button><button type="button" class="chip" data-value="Poor" aria-pressed="false">Poor</button>
+        </div>
+      </div>
+      <div class="opt">
+        <label class="opt-label" for="city">City</label>
+        <span class="field city"><select id="city"><option value="">Any city</option><option>Ajloun</option><option>Al Karak</option><option>Amman</option><option>Aqaba</option><option>Irbid</option><option>Jerash</option><option>Jordan Valley</option><option>Ma&#39;an</option><option>Madaba</option><option>Mafraq</option><option>Ramtha</option><option>Salt</option><option>Tafila</option><option>Zarqa</option></select></span>
       </div>
     </section>
 
@@ -550,17 +563,16 @@ async function getEstimate(b) {
   DATA = DATA || await (await fetch("data.json")).json();
   const M = DATA.model, info = CATALOGUE[b.model];
   const plus = b.plus || b.mileage >= 200000;
-  const row = { make: info.make, model: b.model, body_type: info.body, fuel_type: b.fuel || "Unknown",
-                body_condition: b.condition || "Unknown", city: b.city || "Unknown" };
-  let z = M.intercept;
-  for (const [col, w] of Object.entries(M.cat)) {
-    const v = row[col] ?? "Unknown";
-    z += v in w.known ? w.known[v] : w.other;
-  }
-  const km = b.plus ? M.plus_km : b.mileage;   // same rule as app.py: "200,000+" -> stand-in value
-  const nums = { year: b.year, mileage: km, seats: null, mileage_200k_plus: plus ? 1 : 0 };
-  for (const [col, p] of Object.entries(M.num)) {
-    const x = nums[col] == null || Number.isNaN(nums[col]) ? p.fill : nums[col];
+  // Details the user gave use their own weight; the rest use this model's average (see predict.estimate).
+  const given = { fuel_type: b.fuel, body_condition: b.condition, city: b.city };
+  const weight = (col, v) => v in M.cat[col].known ? M.cat[col].known[v] : M.cat[col].other;
+  const fill = DATA.fill[b.model];
+  let z = M.intercept + weight("make", info.make) + weight("model", b.model);
+  DATA.fill_columns.forEach((col, k) => { z += given[col] ? weight(col, given[col]) : fill[k]; });
+  z += fill[DATA.fill_columns.length];                          // seats, averaged
+  const km = b.plus ? M.plus_km : b.mileage;
+  for (const [col, x] of [["year", b.year], ["mileage", km], ["mileage_200k_plus", plus ? 1 : 0]]) {
+    const p = M.num[col];
     z += p.coef * (x - p.mean) / p.scale;
   }
   const price = Math.exp(z);

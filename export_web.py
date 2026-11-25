@@ -11,6 +11,7 @@ import json
 
 from app import ABOUT, MARKET, BUNDLE, CATALOGUE, CITIES, CONDITIONS, FUELS, LISTINGS, MAKES, BODY_TILES, app
 from features import CATEGORICAL, MILEAGE_200K_PLUS, PROJECT_DIR
+from predict import reference_pool
 from flask import render_template
 
 OUT = PROJECT_DIR / "web"
@@ -44,6 +45,29 @@ def linear_model():
             "year_range": BUNDLE["year_range"], "collection_year": BUNDLE["collection_year"]}
 
 
+FILL_COLUMNS = [c for c in CATEGORICAL if c not in ("make", "model")]
+
+
+def fill_in(lin):
+    """Per model: the average contribution of each detail over its reference pool.
+
+    Mirrors predict.estimate(), which averages log price over the model's real ads for any
+    detail the user leaves out. For a linear model that average is just the mean coefficient.
+    """
+    seats = lin["num"]["seats"]
+    out = {}
+    for model, info in CATALOGUE.items():
+        pool = reference_pool(info["make"], model)
+        row = []
+        for col in FILL_COLUMNS:
+            w = lin["cat"][col]
+            row.append(round(float(pool[col].astype(str).map(lambda v: w["known"].get(v, w["other"])).mean()), 6))
+        x = pool["seats"].fillna(seats["fill"])
+        row.append(round(float((seats["coef"] * (x - seats["mean"]) / seats["scale"]).mean()), 6))
+        out[model] = row
+    return out
+
+
 def ads_by_model():
     """Compact rows for the similar-ads lookup: year, km, 200k+, km text, city, price."""
     out = {}
@@ -57,7 +81,8 @@ def ads_by_model():
 
 def main():
     OUT.mkdir(exist_ok=True)
-    data = {"model": linear_model(), "ads": ads_by_model()}
+    lin = linear_model()
+    data = {"model": lin, "fill_columns": FILL_COLUMNS, "fill": fill_in(lin), "ads": ads_by_model()}
     (OUT / "data.json").write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
     with app.test_request_context("/"):
         html = render_template(
