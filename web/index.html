@@ -26,7 +26,7 @@
           flex-direction: column; align-items: center; gap: 10px; }
   .logo { width: 52px; height: 44px; color: #fff; font-weight: 800; font-size: 1.7rem; display: grid;
           place-items: center; margin-bottom: 18px; letter-spacing: -.04em; }
-  .rail .logo svg { width: 46px; height: 45px; }
+  .rail .logo svg { width: 36px; height: 35px; }
   .rail a { width: 52px; height: 52px; display: grid; place-items: center; border-radius: 50%; color: #fff; }
   .rail a[aria-current] { background: var(--shell); color: var(--rail); }
   .rail a:hover:not([aria-current]) { background: rgba(255,255,255,.1); }
@@ -74,13 +74,15 @@
   input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--pick);
                       border: 5px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
 
-  .opt-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
-  .opt-row.four { grid-template-columns: repeat(4, 1fr); }
+  .opt-row { display: flex; flex-wrap: wrap; gap: 6px; }
   .opt { display: grid; grid-template-columns: 3.6em minmax(0, 1fr); align-items: center; gap: 10px; }
-  .opt + .opt { margin-top: 8px; }
+  .opt + .opt { margin-top: 7px; }
   .opt-label { font-size: .8rem; font-weight: 600; color: var(--muted); }
-  .field.city { max-width: 50%; }
-  .opt-row .chip { height: 38px; font-size: .8rem; }
+  .field.city { width: 180px; max-width: 100%; }
+  .field.city select { height: 32px; font-size: .78rem; border-radius: 10px; padding: 0 30px 0 14px; }
+  .field.city::after { top: 11px; right: 14px; width: 6px; height: 6px; }
+  .opt-row .chip { height: 32px; padding: 0 14px; font-size: .78rem; border-radius: 10px; }
+  .opt-row .chip[aria-pressed="true"] { box-shadow: 0 0 0 4px rgba(160,160,145,.55); }
   .opt-row .field select { height: 38px; font-size: .8rem; border-radius: var(--r-sm); padding-left: 12px; }
   .opt-row .field::after { top: 15px; right: 14px; }
 
@@ -204,9 +206,6 @@
     .dash { padding: 22px 20px; gap: 18px; }
     .ads li { grid-template-columns: 44px minmax(0, 1fr) auto; }
     .ads .diff { display: none; }
-    .opt-row { grid-template-columns: repeat(3, 1fr); }
-    .opt-row.four { grid-template-columns: repeat(2, 1fr); }
-    .field.city { max-width: none; }
     .pickers { grid-template-columns: 1fr; }
     .total strong { font-size: 1.6rem; }
   }
