@@ -1,5 +1,7 @@
 # DriveMyCar · used-car asking prices in Jordan
 
+**Live app:** https://drivemycar-cyan.vercel.app
+
 How well can a car's make, model, age, mileage and listed condition predict its asking price
 on Jordanian marketplaces? This project cleans about 11,000 ads from 2024, compares four models,
 and ships a one-page web app plus a command-line tool that give a price **and** a likely range.
