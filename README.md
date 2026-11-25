@@ -34,6 +34,10 @@ most-listed models lose value, prices by fuel, the most-listed makes) and an **A
 (accuracy on held-out ads, the four models compared, and the limits).
 Fuel, condition and city are optional. A detail you leave out isn't treated as "unknown": the estimate averages over the real ads for that model, so a blank fuel on a Prius counts as mostly hybrid.
 
+**Deploying on Vercel.** Import the repo at vercel.com/new and set **Root Directory** to `web`
+(framework preset: Other). `web/vercel.json` turns off the build step, so Vercel serves the static
+page; nothing Python runs on Vercel.
+
 No Python server handy? `python export_web.py` writes a static copy to `web/`. The Ridge
 model is a linear formula, so its coefficients go into `web/data.json` and the page computes the
 same estimate in the browser. It's tested to match the Python model.
