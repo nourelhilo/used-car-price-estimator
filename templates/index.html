@@ -374,7 +374,7 @@
       <div class="stat"><small>Typical error</small><strong>{{ "%.0f"|format(about.median_pct) }}%</strong><em>vs {{ "%.0f"|format(about.base_pct) }}% guessing the median price</em></div>
       <div class="stat"><small>Average miss</small><strong>{{ "{:,.0f}".format(about.mae) }} <span>JOD</span></strong><em>vs {{ "{:,.0f}".format(about.base_mae) }} JOD</em></div>
       <div class="stat"><small>Within 15% of the ask</small><strong>{{ "%.0f"|format(about.within15) }}%</strong><em>of test cars</em></div>
-      <div class="stat"><small>Price range</small><strong>{{ "%+.0f"|format(about.band[0] * 100) }}% / {{ "%+.0f"|format(about.band[1] * 100) }}%</strong><em>holds 80% of similar cars</em></div>
+      <div class="stat"><small>Price range</small><strong>{{ "%+.0f"|format(about.band[0] * 100) }}% / {{ "%+.0f"|format(about.band[1] * 100) }}%</strong><em>holds 80% of similar cars; wider for rare models</em></div>
     </div>
     <div class="cards">
       <article class="card">
@@ -382,13 +382,13 @@
         <ol class="steps">
           <li><b>Collect.</b> {{ "{:,}".format(about.n_raw) }} ads from OpenSooq, Dubizzle, Motory, AutoBeeb and Dooz, scraped during 2024 (the JUCars-2024 dataset).</li>
           <li><b>Clean.</b> Drop new cars, duplicates and impossible values. Then remove {{ "{:,}".format(about.n_flagged) }} ads whose “price” is really a down payment or a placeholder, such as 1,000 JOD for a 2023 Range Rover. That leaves {{ "{:,}".format(about.listings) }} ads.</li>
-          <li><b>Compare.</b> Four models were tested with 5-fold cross-validation. The simplest, Ridge regression, had the lowest average miss.</li>
+          <li><b>Compare.</b> {{ about.cv|length - 1 }} models were tested with 5-fold cross-validation, keeping reposts of the same car together. This page runs {{ about.model_name }}: every make, model, fuel and body type gets its own depreciation rate.</li>
           <li><b>Estimate.</b> Make, model, year and mileage do most of the work. Fuel, condition and city fine-tune it.</li>
         </ol>
       </article>
       <article class="card">
         <h2>Models compared</h2>
-        <p class="note">Cross-validated on the training ads. Lower is better. The model with the lowest average miss is used; random forest was a close second.</p>
+        <p class="note">Cross-validated on the training ads. Lower is better. The tag marks the model this page runs.</p>
         <table class="cmp">
           <thead><tr><th>Model</th><th class="num">Typical error</th><th class="num">Average miss</th></tr></thead>
           <tbody>
@@ -492,35 +492,64 @@ function toggleGroup(groupId, key) {
 }
 
 {% if static %}
-// Static build: the Ridge model's coefficients are loaded from data.json and applied here.
+// Static build: Ridge v2's coefficients are loaded from data.json and applied here, exactly as
+// export_web.formula() does in Python (checked against the scikit-learn model at export time).
 let DATA = null;
+const AGE_BINS = [-1, 1, 3, 5, 8, 12, 18, 200];
+function ageBin(age) {
+  for (let i = 0; i < AGE_BINS.length - 1; i++) if (AGE_BINS[i] < age && age <= AGE_BINS[i + 1]) return String(i);
+  return "<NA>";
+}
+function reliability(M, ads, year) {
+  // Same rules as reliability.Catalogue.assess, from the same cleaned ads.
+  const n = ads.length, near = ads.filter((a) => Math.abs(a[0] - year) <= M.near_years).length;
+  const ys = ads.map((a) => a[0]), inRange = n > 0 && Math.min(...ys) <= year && year <= Math.max(...ys);
+  const [lo, hi] = M.year_range;
+  if (!n || year < lo || year > hi) return { level: "low", n, near };
+  if (n >= 50 && near >= 10 && inRange) return { level: "high", n, near };
+  if (n >= 10 && near >= 3 && (inRange || near >= 10)) return { level: "medium", n, near };
+  return { level: "low", n, near };
+}
 async function getEstimate(b) {
   DATA = DATA || await (await fetch("data.json")).json();
-  const M = DATA.model, info = CATALOGUE[b.model];
+  const M = DATA.model, info = CATALOGUE[b.model], f = DATA.fill[b.model];
+  const cat = (col, v) => M.cat[col][v] ?? 0;
+  const slope = (col, v) => M.slope[col].known[v] ?? M.slope[col].other;
   const plus = b.plus || b.mileage >= 200000;
-  // Details the user gave use their own weight; the rest use this model's average (see predict.estimate).
-  const given = { fuel_type: b.fuel, body_condition: b.condition, city: b.city };
-  const weight = (col, v) => v in M.cat[col].known ? M.cat[col].known[v] : M.cat[col].other;
-  const fill = DATA.fill[b.model];
-  let z = M.intercept + weight("make", info.make) + weight("model", b.model);
-  DATA.fill_columns.forEach((col, k) => { z += given[col] ? weight(col, given[col]) : fill[k]; });
-  z += fill[DATA.fill_columns.length];                          // seats, averaged
   const km = b.plus ? M.plus_km : b.mileage;
-  for (const [col, x] of [["year", b.year], ["mileage", km], ["mileage_200k_plus", plus ? 1 : 0]]) {
+  const age = Math.max(0, M.collection_year - b.year);
+  // Details the user gave use their own weight; the rest take this model's typical mix (see predict.estimate).
+  let z = M.intercept + cat("make", info.make) + cat("model", b.model) + f.fixed;
+  z += b.condition ? cat("body_condition", b.condition) : f.condition;
+  z += b.city ? cat("city", b.city) : f.city;
+  const za = (col) => (age - M.slope[col].mu) / M.slope[col].sd;
+  z += slope("make", info.make) * za("make") + slope("model", b.model) * za("model") + f.body_slope * za("body_type");
+  const fuels = b.fuel ? { [b.fuel]: 1 } : f.fuel;
+  for (const [fu, w] of Object.entries(fuels)) {
+    z += w * (cat("fuel_type", fu) + cat("make_fuel", `${info.make}|${fu}`) + cat("model_fuel", `${b.model}|${fu}`)
+              + cat("fuel_agebin", `${fu}|${ageBin(age)}`) + slope("fuel_type", fu) * za("fuel_type"));
+  }
+  const logKm = Math.log1p(km);
+  const values = { year: b.year, mileage: km, mileage_200k_plus: plus ? 1 : 0, log_km: logKm,
+                   km_per_year: km / (age + 0.5), age_x_logkm: age * logKm, collection_year: M.collection_year };
+  for (const [col, x] of Object.entries(values)) {
     const p = M.num[col];
     z += p.coef * (x - p.mean) / p.scale;
   }
   const price = Math.exp(z);
+  const ads = DATA.ads[b.model] || [];
+  const rel = reliability(M, ads, b.year);
+  const [blo, bhi] = M.bands[rel.level];
   const notes = [];
   const [lo, hi] = M.year_range;
   if (b.year < lo || b.year > hi) notes.push(`Year is outside the training data (${lo}–${hi}), so treat this as a rough guess.`);
-  if (info.ads < 10) notes.push(`Only ${info.ads} ads for this model in the data, so the estimate leans on the make and year.`);
-  notes.push(`Based on ${M.collection_year} listings. Today's asking prices may differ.`);
-  const similar = DATA.ads[b.model]
+  notes.push(`Reliability: ${rel.level} (${rel.n} ads of this model, ${rel.near} within ${M.near_years} model years).`);
+  notes.push(`Based on ${M.collection_year} advertised prices. Today's asks and sale prices may differ.`);
+  const similar = ads
     .map(([year, k, p, text, city, priceAd]) => ({ year, k, km: text, city, price: priceAd }))
     .sort((a, c) => Math.abs(a.year - b.year) - Math.abs(c.year - b.year) || Math.abs(a.k - km) - Math.abs(c.k - km))
     .slice(0, 8);
-  return { price, low: price * Math.exp(M.band[0]), high: price * Math.exp(M.band[1]), notes,
+  return { price, low: price * Math.exp(blo), high: price * Math.exp(bhi), notes, reliability: rel.level,
            title: `${MAKES[info.make]} ${info.name}`, year: b.year, similar, ads: info.ads };
 }
 {% else %}

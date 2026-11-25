@@ -30,8 +30,9 @@ Improved model: **Blend: 0.7 Ridge v2 + 0.3 forest**. 80% price range coverage o
 | Original pipeline (v1 cleaning + v1 Ridge) | 2,368 | 12.8% | 56.0% | 0.887 |
 | v1 Ridge on the new cleaning | 2,350 | 12.5% | 56.7% | 0.888 |
 | Improved: Blend: 0.7 Ridge v2 + 0.3 forest | 2,118 | 10.6% | 63.2% | 0.903 |
+| Browser model (static site): Ridge v2 (depreciation slopes) | 2,131 | 10.8% | 63.1% | 0.902 |
 
-The middle row trains the original Ridge on the new cleaning: the difference between rows 2 and 3 is the cleaning, between rows 3 and 4 the model.
+Row 3 trains the original Ridge on the new cleaning: the difference between rows 2 and 3 is the cleaning, between rows 3 and 4 the model. The last row is the model the static website runs in the browser (a linear formula; the forest cannot run there). It was not used for any selection; its own calibrated 80% ranges held 79.6% of test asks.
 
 ### Robustness checks
 

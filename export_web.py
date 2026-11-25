@@ -1,76 +1,125 @@
-"""Build a static copy of the web app that needs no Python server.
+"""Build the static copy of the web app (web/) that Vercel serves. No Python server needed.
 
-The chosen model is Ridge regression on log price, i.e. a linear formula, so its
-coefficients are exported to JSON and the page computes the same estimate in the
-browser. The output in web/ can be opened locally or hosted on GitHub Pages.
+The page computes the estimate in the browser, so it can only run a linear formula. It runs
+the bundle's browser model, Ridge v2 (per-make/model/fuel/body depreciation slopes), trained by
+train.py on the same cleaned data as the full model and scored on the same untouched test set.
+The Ridge + forest blend (slightly more accurate) needs Python and is served by app.py's API.
 
-    python export_web.py
+    python export_web.py      # after python train.py
+
+The export is checked before it is written: the formula in data.json, evaluated in Python
+exactly as the page's JavaScript evaluates it, must match the scikit-learn pipeline on a few
+hundred random cars (tests/test_web_export.py also runs the real page script in Node).
 """
 
 import json
+import math
 
-from app import ABOUT, MARKET, BUNDLE, CATALOGUE, CITIES, CONDITIONS, FUELS, LISTINGS, MAKES, BODY_TILES, app
-from features import CATEGORICAL, MILEAGE_200K_PLUS, PROJECT_DIR
-from predict import reference_pool
+import numpy as np
+import pandas as pd
+
+from app import ABOUT, BODY_TILES, BUNDLE, CATALOGUE, CITIES, CONDITIONS, FUELS, LISTINGS, MAKES, MARKET, app
+from features import AGE_BINS, MILEAGE_200K_PLUS, PROJECT_DIR
 from flask import render_template
+from models import RIDGE_CATS, RIDGE_NUMS, RIDGE_SLOPES
+from predict import estimate, reference_pool
 
 OUT = PROJECT_DIR / "web"
+FIXED = ["body_type", "transmission", "insurance", "customs", "license", "paint",
+         "battery_capacity", "battery_range", "color"]        # never asked on the page: model's typical mix
+R = 7                                                         # decimals kept in data.json
 
 
-def linear_model():
-    """Unpack the fitted Ridge pipeline into plain numbers."""
-    if not hasattr(BUNDLE["model"], "regressor_"):
-        raise SystemExit(
-            f"export_web.py can only export a single Ridge model, but train.py selected {BUNDLE['model_name']}.\n"
-            "The static page in web/ was left unchanged (it still runs the v1 Ridge in the browser).\n"
-            "Serve the new model with app.py (Flask), or put the JSON API behind the page.")
-    regressor = BUNDLE["model"].regressor_
-    columns, ridge = regressor.steps[0][1], regressor.steps[-1][1]
-    if type(ridge).__name__ != "Ridge":
-        raise SystemExit("export_web.py only supports the Ridge model; train.py picked "
-                         f"{BUNDLE['model_name']}. Use app.py instead.")
-    coef = dict(zip(columns.get_feature_names_out(), ridge.coef_))
-    onehot = columns.named_transformers_["onehot"]
-    numeric = columns.named_transformers_["numeric"]
-    imputer, scaler = numeric.named_steps["simpleimputer"], numeric.named_steps["standardscaler"]
-    num_cols = list(numeric.feature_names_in_)
-
+def unpack(web_model):
+    """Fitted Ridge v2 pipeline -> plain coefficients."""
+    pipe = web_model.regressor_
+    ct, ridge = pipe.steps[1][1], pipe.steps[-1][1]
+    coef = ridge.coef_
+    pos = 0
     cats = {}
-    for col, categories in zip(onehot.feature_names_in_, onehot.categories_):
-        known = {str(c): round(coef[f"onehot__{col}_{c}"], 6)
-                 for c in categories if f"onehot__{col}_{c}" in coef}
-        cats[col] = {"known": known,
-                     "other": round(coef.get(f"onehot__{col}_infrequent_sklearn", 0.0), 6)}
-    nums = {c: {"fill": float(imputer.statistics_[i]), "mean": float(scaler.mean_[i]),
-                "scale": float(scaler.scale_[i]), "coef": float(coef[f"numeric__{c}"])}
-            for i, c in enumerate(num_cols)}
-    assert set(cats) == set(CATEGORICAL)
-    return {"intercept": float(ridge.intercept_), "cat": cats, "num": nums,
-            "band": BUNDLE["band"], "plus_km": MILEAGE_200K_PLUS,
-            "year_range": BUNDLE["year_range"], "collection_year": BUNDLE["collection_year"]}
+    onehot = ct.named_transformers_["onehot"]
+    for col, values in zip(RIDGE_CATS, onehot.categories_):
+        cats[col] = {str(v): round(float(coef[pos + i]), R) for i, v in enumerate(values)}
+        pos += len(values)
+    numeric = ct.named_transformers_["numeric"]
+    imputer, scaler = numeric.steps[0][1], numeric.steps[1][1]
+    nums = {}
+    for i, col in enumerate(RIDGE_NUMS):
+        nums[col] = {"fill": float(imputer.statistics_[i]), "mean": float(scaler.mean_[i]),
+                     "scale": float(scaler.scale_[i]), "coef": round(float(coef[pos + i]), R)}
+    pos += len(RIDGE_NUMS)
+    slopes = {}
+    gs = ct.named_transformers_["slopes"]
+    for cat, num in RIDGE_SLOPES:
+        names = gs.encoders_[(cat, num)].get_feature_names_out([cat])
+        mu, sd = gs.stats_[(cat, num)]
+        known, other = {}, 0.0
+        for i, name in enumerate(names):
+            value = name[len(cat) + 1:]
+            if value == "infrequent_sklearn":
+                other = round(float(coef[pos + i]), R)
+            else:
+                known[value] = round(float(coef[pos + i]), R)
+        slopes[cat] = {"num": num, "mu": mu, "sd": sd, "known": known, "other": other}
+        pos += len(names)
+    assert pos == len(coef), "unexpected Ridge v2 layout"
+    return {"intercept": float(ridge.intercept_), "cat": cats, "num": nums, "slope": slopes}
 
 
-FILL_COLUMNS = [c for c in CATEGORICAL if c not in ("make", "model")]
+def slope_coef(lin, cat, value):
+    s = lin["slope"][cat]
+    return s["known"].get(value, s["other"])
 
 
-def fill_in(lin):
-    """Per model: the average contribution of each detail over its reference pool.
-
-    Mirrors predict.estimate(), which averages log price over the model's real ads for any
-    detail the user leaves out. For a linear model that average is just the mean coefficient.
-    """
+def fills(lin):
+    """Per model: averages over its reference pool for every detail the page may leave blank."""
     seats = lin["num"]["seats"]
     out = {}
     for model, info in CATALOGUE.items():
         pool = reference_pool(info["make"], model)
-        row = []
-        for col in FILL_COLUMNS:
-            w = lin["cat"][col]
-            row.append(round(float(pool[col].astype(str).map(lambda v: w["known"].get(v, w["other"])).mean()), 6))
+        fixed = sum(pool[c].astype(str).map(lambda v, c=c: lin["cat"][c].get(v, 0.0)).mean() for c in FIXED)
         x = pool["seats"].fillna(seats["fill"])
-        row.append(round(float((seats["coef"] * (x - seats["mean"]) / seats["scale"]).mean()), 6))
-        out[model] = row
+        fixed += float((seats["coef"] * (x - seats["mean"]) / seats["scale"]).mean())
+        out[model] = {
+            "fixed": round(float(fixed), R),
+            "body_slope": round(float(pool["body_type"].astype(str).map(lambda v: slope_coef(lin, "body_type", v)).mean()), R),
+            "condition": round(float(pool["body_condition"].astype(str).map(lambda v: lin["cat"]["body_condition"].get(v, 0.0)).mean()), R),
+            "city": round(float(pool["city"].astype(str).map(lambda v: lin["cat"]["city"].get(v, 0.0)).mean()), R),
+            "fuel": {f: round(float(w), 6) for f, w in pool["fuel_type"].astype(str).value_counts(normalize=True).items()},
+        }
     return out
+
+
+def agebin(age):
+    for i in range(len(AGE_BINS) - 1):
+        if AGE_BINS[i] < age <= AGE_BINS[i + 1]:
+            return str(i)
+    return "<NA>"
+
+
+def formula(data, make, model, year, km, plus, fuel=None, condition=None, city=None):
+    """The page's estimate, written exactly as the JavaScript computes it (for checking)."""
+    lin, f = data["model"], data["fill"][model]
+    cy = lin["collection_year"]
+    cat = lambda col, v: lin["cat"][col].get(v, 0.0)  # noqa: E731
+    age = max(0.0, cy - year)
+    km = MILEAGE_200K_PLUS if plus else km
+    z = lin["intercept"] + cat("make", make) + cat("model", model) + f["fixed"]
+    z += cat("body_condition", condition) if condition else f["condition"]
+    z += cat("city", city) if city else f["city"]
+    za = {c: (age - s["mu"]) / s["sd"] for c, s in lin["slope"].items()}
+    z += slope_coef(lin, "make", make) * za["make"] + slope_coef(lin, "model", model) * za["model"]
+    z += f["body_slope"] * za["body_type"]
+    for fu, w in ({fuel: 1.0} if fuel else f["fuel"]).items():
+        z += w * (cat("fuel_type", fu) + cat("make_fuel", f"{make}|{fu}") + cat("model_fuel", f"{model}|{fu}")
+                  + cat("fuel_agebin", f"{fu}|{agebin(age)}") + slope_coef(lin, "fuel_type", fu) * za["fuel_type"])
+    logkm = math.log1p(km)
+    values = {"year": year, "mileage": km, "mileage_200k_plus": 1 if plus or km >= 200_000 else 0,
+              "log_km": logkm, "km_per_year": km / (age + 0.5), "age_x_logkm": age * logkm, "collection_year": cy}
+    for col, x in values.items():
+        p = lin["num"][col]
+        z += p["coef"] * (x - p["mean"]) / p["scale"]
+    return math.exp(z)
 
 
 def ads_by_model():
@@ -84,19 +133,56 @@ def ads_by_model():
     return out
 
 
+def check(data, web_bundle, n=300, seed=0):
+    """The browser formula must equal the scikit-learn pipeline (via predict.estimate)."""
+    rng = np.random.default_rng(seed)
+    models = list(CATALOGUE)
+    worst = 0.0
+    for _ in range(n):
+        model = models[rng.integers(len(models))]
+        make = CATALOGUE[model]["make"]
+        year = int(rng.integers(1985, 2026))
+        plus = bool(rng.random() < .15)
+        km = None if plus else float(rng.integers(0, 40) * 5000)
+        fuel = rng.choice(FUELS) if rng.random() < .5 else None
+        cond = rng.choice(CONDITIONS) if rng.random() < .5 else None
+        city = rng.choice(CITIES) if rng.random() < .5 else None
+        details = {k: v for k, v in (("fuel_type", fuel), ("body_condition", cond), ("city", city)) if v}
+        py = estimate(web_bundle, make, model, year, km, plus, None, details)["price"]
+        js = formula(data, make, model, year, km, plus, fuel, cond, city)
+        worst = max(worst, abs(js / py - 1))
+    if worst > 1e-4:
+        raise SystemExit(f"Browser formula does not match the model (worst relative gap {worst:.2e}).")
+    return worst
+
+
 def main():
+    if "web_model" not in BUNDLE:
+        raise SystemExit("The saved bundle has no browser model. Run: python train.py")
+    web = BUNDLE["web_model"]
+    lin = unpack(web["model"])
+    lin.update(plus_km=MILEAGE_200K_PLUS, year_range=BUNDLE["year_range"], collection_year=BUNDLE["collection_year"],
+               bands={k: list(v) for k, v in web["bands"].items()}, band=list(web["bands"]["medium"]),
+               near_years=2, name=web["name"], version=BUNDLE.get("version"))
+    data = {"model": lin, "fill": fills(lin), "ads": ads_by_model()}
+    web_bundle = dict(BUNDLE, model=web["model"], bands=web["bands"])
+    worst = check(data, web_bundle)
+
+    about = dict(ABOUT, model_name=web["name"], median_pct=web["test_metrics"]["Median % error"],
+                 mae=web["test_metrics"]["MAE (JOD)"], within15=web["test_metrics"]["Within 15%"],
+                 r2=web["test_metrics"]["R² (log price)"],
+                 band=[float(np.exp(v) - 1) for v in web["bands"]["medium"]])
     OUT.mkdir(exist_ok=True)
-    lin = linear_model()
-    data = {"model": lin, "fill_columns": FILL_COLUMNS, "fill": fill_in(lin), "ads": ads_by_model()}
     (OUT / "data.json").write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
     with app.test_request_context("/"):
         html = render_template(
             "index.html", static=True, catalogue=CATALOGUE, makes=MAKES, bodies=BODY_TILES,
             fuels=FUELS, conditions=CONDITIONS, cities=CITIES, year_range=BUNDLE["year_range"],
-            metrics=BUNDLE["test_metrics"], market=MARKET, about=ABOUT,
+            metrics=web["test_metrics"], market=MARKET, about=about,
         )
     (OUT / "index.html").write_text(html, encoding="utf-8")
-    print(f"Wrote web/index.html and web/data.json ({(OUT / 'data.json').stat().st_size / 1e3:.0f} KB)")
+    print(f"Wrote web/index.html and web/data.json ({(OUT / 'data.json').stat().st_size / 1e3:.0f} KB); "
+          f"browser formula matches the model to {worst:.1e}")
 
 
 if __name__ == "__main__":

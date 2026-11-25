@@ -300,6 +300,18 @@ def train(specs):
         })
     coverage_all = float(inside.mean() * 100)
 
+    # Browser model: the static Vercel page can only evaluate a linear formula, so it runs Ridge v2
+    # alone. It gets its own test score and its own ranges (from its own out-of-fold errors).
+    web_name = "Ridge v2 (depreciation slopes)"
+    web_dev = clone(models.candidates()[web_name]).fit(dev_clean[FEATURES], dev_clean[TARGET])
+    web_pred = web_dev.predict(test_clean[FEATURES])
+    web_test = metrics(test_clean[TARGET], web_pred)
+    web_bands = conformal_bands(np.log(dev_clean[TARGET].to_numpy() / oof[web_name]), oof_levels.to_numpy(), COVERAGE)
+    web_lo = web_pred * np.exp(test_levels.map(lambda l: web_bands[l][0]))
+    web_hi = web_pred * np.exp(test_levels.map(lambda l: web_bands[l][1]))
+    web_coverage = float(((test_clean[TARGET] >= web_lo) & (test_clean[TARGET] <= web_hi)).mean() * 100)
+    test_rows[f"Browser model (static site): {web_name}"] = web_test
+
     # Segment analysis on the test set.
     seg = test_clean.copy()
     seg["pred"] = pred_clean
@@ -355,7 +367,7 @@ def train(specs):
 
     write_report(specs, logs, data, dev, test, dev_reason, test_reason, dev_clean, test_clean, cv, train_fit,
                  best, test_rows, test_all_rows, test_rows_v1view, interval_rows, coverage_all,
-                 segments, importance)
+                 segments, importance, web_coverage)
 
     # 7) Refit on every clean row and save.
     print("Refitting the selected model on all clean rows...", flush=True)
@@ -387,6 +399,9 @@ def train(specs):
         "n_flagged": int((dev_reason != "").sum() + (test_reason != "").sum()),
         "n_raw": int(sum(v["raw rows"] for v in logs.values())),
     }
+    web_final = clone(models.candidates()[web_name]).fit(all_clean[FEATURES], all_clean[TARGET])
+    bundle["web_model"] = {"model": web_final, "name": web_name, "test_metrics": web_test,
+                           "bands": {k: (v[0], v[1]) for k, v in web_bands.items()}, "coverage": web_coverage}
     joblib.dump(bundle, MODEL_PATH, compress=3)
     info = {k: bundle[k] for k in ["version", "trained_at", "model_name", "coverage_target", "year_range",
                                    "collection_year", "test_metrics", "original_metrics", "n_train", "n_test",
@@ -397,7 +412,8 @@ def train(specs):
 
 
 def write_report(specs, logs, data, dev, test, dev_reason, test_reason, dev_clean, test_clean, cv, train_fit,
-                 best, test_rows, test_all_rows, test_rows_v1view, interval_rows, coverage_all, segments, importance):
+                 best, test_rows, test_all_rows, test_rows_v1view, interval_rows, coverage_all, segments, importance,
+                 web_coverage):
     new, old = test_rows[f"Improved: {best}"], test_rows["Original pipeline (v1 cleaning + v1 Ridge)"]
     short = ["MAE (JOD)", "Median % error", "Within 15%", "R² (log price)"]
     reasons = pd.concat([dev_reason, test_reason]).value_counts().drop("", errors="ignore")
@@ -420,8 +436,10 @@ def write_report(specs, logs, data, dev, test, dev_reason, test_reason, dev_clea
         f"Improved model: **{best}**. 80% price range coverage on the test set: **{coverage_all:.1f}%**.", "",
         "### Where the gain comes from", "",
         table({k: v for k, v in test_rows.items()}, short, "Pipeline (scored on the clean test set)"), "",
-        "The middle row trains the original Ridge on the new cleaning: the difference between rows 2 and 3 "
-        "is the cleaning, between rows 3 and 4 the model.", "",
+        "Row 3 trains the original Ridge on the new cleaning: the difference between rows 2 and 3 "
+        "is the cleaning, between rows 3 and 4 the model. The last row is the model the static website "
+        "runs in the browser (a linear formula; the forest cannot run there). It was not used for "
+        f"any selection; its own calibrated 80% ranges held {web_coverage:.1f}% of test asks.", "",
         "### Robustness checks", "",
         "Scored on **every** rule-cleaned test row, including the ones the flaggers judged to be "
         "placeholders or deposits (so no cleaning decision can flatter the score):", "",

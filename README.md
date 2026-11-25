@@ -21,9 +21,10 @@ test cars. Full write-up: [`results/REPORT.md`](results/REPORT.md) · experiment
 | Within 10% / 15% / 20% | 41.1% / 56.0% / 67.1% | 47.1% / 63.2% / 73.8% |
 | R² (log price) | 0.887 | 0.903 |
 
-> **Live site note.** The static page on Vercel (`web/`) computes the v1 Ridge formula in the
-> browser and has not been changed; it cannot run the v2 blend. The v2 model is served by `app.py`
-> (web page + JSON API) and `predict.py`. See "Deploying" below.
+> **Live site.** The static page on Vercel computes the estimate in the browser, which can only run a
+> linear formula, so it runs **Ridge v2** (the blend minus the forest): median error **10.8%**, 63.1%
+> within 15% on the same untouched test set, with its own calibrated ranges and reliability levels.
+> The full blend (10.6%) runs in `app.py` (page + JSON API) and `predict.py`.
 
 ## Quick start
 
@@ -37,7 +38,8 @@ pip install -r requirements.txt
 python train.py                      # clean, select, test once, calibrate, save model (~2 min)
 python experiments.py                # ablations, tuning, split/seed study, learning curve (~6 min)
 python explore.py                    # exploratory charts and tables -> results/EDA.md
-python -m pytest                     # 39 automated tests
+python export_web.py                 # rebuild the static Vercel page in web/
+python -m pytest                     # 41 automated tests
 python app.py                        # web app + JSON API -> http://127.0.0.1:8502
 python predict.py --make toyota --model prius --year 2018 --mileage 85000 --ask 11000
 ```
@@ -54,10 +56,12 @@ Fuel, condition and city are optional. A detail you leave out isn't treated as "
 
 **Deploying.** The v2 model needs Python: run `app.py` behind any Python host (e.g. `gunicorn
 app:app` on Render, Railway or a VPS); it serves the page and the JSON API from the same model
-file. The existing Vercel project (Root Directory `web`, preset Other) serves a static page that
-computes the **v1** Ridge formula in the browser from `web/data.json`; nothing Python runs there.
-`export_web.py` only exports single-Ridge models, so it now stops with a clear message instead of
-silently shipping stale numbers. Moving the live site to v2 means pointing the page at the API.
+file. The Vercel project (Root Directory `web`, preset Other) serves a static page; nothing Python runs
+there. `python export_web.py` writes `web/data.json` with Ridge v2's coefficients (including the
+per-make/model depreciation slopes and each model's typical mix for details left blank) and
+refuses to write if the browser formula differs from the scikit-learn model.
+`tests/test_web_export.py` runs the page's own JavaScript in Node and checks price, range and
+reliability against Python on 150 random cars.
 
 From the command line:
 
@@ -150,7 +154,7 @@ POST endpoints are rate-limited per client (60/min), and every prediction is log
 | `experiments.py` | Ablations, hyperparameter search, blend weights, split/seed study, learning curve |
 | `predict.py` | Estimate, explanation, comparables, price check, command-line tool |
 | `app.py`, `templates/index.html` | Web app (Flask) and JSON API |
-| `export_web.py`, `web/` | Static v1 page for Vercel (Ridge-only; unchanged) |
+| `export_web.py`, `web/` | Static page for Vercel, running Ridge v2 in the browser |
 | `tests/` | pytest suite: cleaning, features, models, prediction, API |
 | `data/` | JUCars-2024 raw CSV and data dictionary |
 | `results/` | Reports, charts, cleaned and flagged listings, experiment CSVs |
