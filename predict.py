@@ -34,6 +34,45 @@ OPTIONAL = {
     "color": ("color", "White, Black, Grey, ..."),
 }
 
+ACRONYMS = {"bmw", "byd", "gmc", "mg", "baic", "jac", "gac", "gt", "gr", "bz"}
+
+
+def nice(name):
+    """'bmw x5 series' -> 'BMW X5 Series' for display."""
+    return " ".join(w.upper() if w in ACRONYMS else w.capitalize() for w in name.split())
+
+
+def load_bundle():
+    if not MODEL_PATH.is_file():
+        raise FileNotFoundError("No trained model found. Run: python train.py")
+    return joblib.load(MODEL_PATH)
+
+
+def estimate(bundle, make, model, year, mileage, plus=False, seats=None, details=None):
+    """Price one car. make/model are keys from the bundle, e.g. 'toyota' and 'toyota prius'.
+
+    mileage may be None when only "200,000+ km" is known (plus=True).
+    Returns the estimate, the 80% range and caveats.
+    """
+    plus = bool(plus or (mileage is not None and mileage >= 200_000))
+    row = {"make": make, "model": model[len(make) + 1:], "year": year, "mileage": mileage,
+           "mileage_200k_plus": plus, "seats": seats}
+    for column in bundle["choices"]:
+        row[column] = (details or {}).get(column) or UNKNOWN
+    car = prepare_features(pd.DataFrame([row]))[FEATURES]
+    price = float(bundle["model"].predict(car)[0])
+    lo_f, hi_f = bundle["band"]
+
+    notes = []
+    lo_year, hi_year = bundle["year_range"]
+    if not lo_year <= year <= hi_year:
+        notes.append(f"Year is outside the training data ({lo_year}–{hi_year}), so treat this as a rough guess.")
+    n = bundle["model_counts"][model]
+    if n < 10:
+        notes.append(f"Only {n} ads for this model in the data, so the estimate leans on the make and year.")
+    notes.append(f"Based on {bundle['collection_year']} listings. Today's asking prices may differ.")
+    return {"price": price, "low": price * math.exp(lo_f), "high": price * math.exp(hi_f), "notes": notes}
+
 
 def match(value, options, what):
     """Case-insensitive exact match, then a close-match suggestion."""
@@ -68,9 +107,10 @@ def main():
     parser.add_argument("--list-models", metavar="MAKE")
     args = parser.parse_args()
 
-    if not MODEL_PATH.is_file():
-        sys.exit("No trained model found. Run: python train.py")
-    bundle = joblib.load(MODEL_PATH)
+    try:
+        bundle = load_bundle()
+    except FileNotFoundError as exc:
+        sys.exit(str(exc))
     by_make = bundle["models_by_make"]
 
     if args.list_makes:
@@ -89,34 +129,21 @@ def main():
     model = short[match(args.model, short, f"{make} model")]
     mileage, plus = parse_mileage(args.mileage)
 
-    row = {"make": make, "model": model[len(make) + 1:], "year": args.year,
-           "mileage": mileage, "mileage_200k_plus": plus, "seats": args.seats}
+    details = {}
     for flag, (column, _) in OPTIONAL.items():
         value = getattr(args, flag)
-        options = bundle["choices"][column]
-        row[column] = match(value, options, column.replace("_", " ")) if value else UNKNOWN
-    car = prepare_features(pd.DataFrame([row]))[FEATURES]
-
-    price = float(bundle["model"].predict(car)[0])
-    lo_f, hi_f = bundle["band"]
-    low, high = price * math.exp(lo_f), price * math.exp(hi_f)
+        if value:
+            details[column] = match(value, bundle["choices"][column], column.replace("_", " "))
+    result = estimate(bundle, make, model, args.year, mileage, plus, args.seats, details)
 
     def jod(x):
         return f"{round(x, -2):,.0f} JOD"
 
-    print(f"\n{args.year} {model.title()} · {'200,000+' if plus and mileage is None else f'{mileage:,.0f}'} km")
-    print(f"  Estimated asking price: {jod(price)}")
-    print(f"  Likely range (80%):     {jod(low)} – {jod(high)}")
-
-    notes = []
-    lo_year, hi_year = bundle["year_range"]
-    if not lo_year <= args.year <= hi_year:
-        notes.append(f"Year is outside the training data ({lo_year}–{hi_year}); treat this as a rough guess.")
-    n = bundle["model_counts"][model]
-    if n < 10:
-        notes.append(f"Only {n} ads for this model in the data, so the estimate leans on the make and year.")
-    notes.append(f"Based on {bundle['collection_year']} listings; today's asks may differ.")
-    for note in notes:
+    km = "200,000+" if mileage is None else f"{mileage:,.0f}"
+    print(f"\n{args.year} {nice(model)} · {km} km")
+    print(f"  Estimated asking price: {jod(result['price'])}")
+    print(f"  Likely range (80%):     {jod(result['low'])} – {jod(result['high'])}")
+    for note in result["notes"]:
         print(f"  Note: {note}")
 
 

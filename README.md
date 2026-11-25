@@ -2,7 +2,7 @@
 
 How well can a car's make, model, age, mileage and listed condition predict its asking price
 on Jordanian marketplaces? This project cleans about 11,000 ads from 2024, compares four models,
-and ships a command-line estimator that gives a price **and** a likely range.
+and ships a one-page web app plus a command-line tool that give a price **and** a likely range.
 
 **Headline result.** On 1,614 held-out ads, the chosen model (Ridge regression on log price) is
 off by a median of **12%** (mean absolute error 2,369 JOD), compared with 47% for always
@@ -20,8 +20,18 @@ pip install -r requirements.txt
 
 python train.py                      # clean data, compare models, write results/, save model (~40 s)
 python explore.py                    # exploratory charts and tables -> results/EDA.md
+python app.py                        # web app -> http://127.0.0.1:8502
 python predict.py --make toyota --model prius --year 2018 --mileage 85000
 ```
+
+![Web app](results/app.png)
+
+In the web app you pick a body type, make, model, model year and mileage, and the estimate
+updates as you go. Faded years have no ads for that model. The dashboard on the right shows the
+price, its 80% range and real ads for similar cars (the corner button opens the full list).
+Fuel, condition and city are optional.
+
+From the command line:
 
 ```
 2018 Toyota Prius · 85,000 km
@@ -75,7 +85,8 @@ Licensed CC BY 4.0. Included in [`data/`](data/) with its data dictionary.
 | `features.py` | Loading, cleaning rules and feature preparation (shared) |
 | `train.py` | Down-payment filter, model comparison, evaluation, plots, report, saved model |
 | `explore.py` | Exploratory analysis: price distribution, depreciation, fuel, condition |
-| `predict.py` | Command-line estimator |
+| `predict.py` | Estimation logic and command-line tool |
+| `app.py`, `templates/index.html` | One-page web app (Flask) |
 | `data/` | JUCars-2024 raw CSV and data dictionary |
 | `results/` | Generated reports, charts, cleaned and flagged listings |
 | `models/` | Trained model bundle (only load joblib files you trust) |
