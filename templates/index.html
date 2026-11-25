@@ -174,7 +174,7 @@
     <a href="#similar" title="Similar ads" data-open-sheet>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
     </a>
-    <a href="https://github.com/nourelhilo/used-car-price-estimator/blob/main/results/REPORT.md" title="How accurate is it?">
+    <a href="https://github.com/nourelhilo/used-car-price-estimator" title="Project on GitHub">
       <svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="12" width="4" height="9" rx="1.5"/><rect x="10" y="7" width="4" height="14" rx="1.5"/><rect x="17" y="3" width="4" height="18" rx="1.5"/></svg>
     </a>
     <span class="spacer"></span>
@@ -367,6 +367,49 @@ function toggleGroup(groupId, key) {
   });
 }
 
+{% if static %}
+// Static build: the Ridge model's coefficients are loaded from data.json and applied here.
+let DATA = null;
+async function getEstimate(b) {
+  DATA = DATA || await (await fetch("data.json")).json();
+  const M = DATA.model, info = CATALOGUE[b.model];
+  const plus = b.plus || b.mileage >= 200000;
+  const row = { make: info.make, model: b.model, body_type: info.body, fuel_type: b.fuel || "Unknown",
+                body_condition: b.condition || "Unknown", city: b.city || "Unknown" };
+  let z = M.intercept;
+  for (const [col, w] of Object.entries(M.cat)) {
+    const v = row[col] ?? "Unknown";
+    z += v in w.known ? w.known[v] : w.other;
+  }
+  const km = b.plus ? M.plus_km : b.mileage;   // same rule as app.py: "200,000+" -> stand-in value
+  const nums = { year: b.year, mileage: km, seats: null, mileage_200k_plus: plus ? 1 : 0 };
+  for (const [col, p] of Object.entries(M.num)) {
+    const x = nums[col] == null || Number.isNaN(nums[col]) ? p.fill : nums[col];
+    z += p.coef * (x - p.mean) / p.scale;
+  }
+  const price = Math.exp(z);
+  const notes = [];
+  const [lo, hi] = M.year_range;
+  if (b.year < lo || b.year > hi) notes.push(`Year is outside the training data (${lo}–${hi}), so treat this as a rough guess.`);
+  if (info.ads < 10) notes.push(`Only ${info.ads} ads for this model in the data, so the estimate leans on the make and year.`);
+  notes.push(`Based on ${M.collection_year} listings. Today's asking prices may differ.`);
+  const similar = DATA.ads[b.model]
+    .map(([year, k, p, text, city, priceAd]) => ({ year, k, km: text, city, price: priceAd }))
+    .sort((a, c) => Math.abs(a.year - b.year) - Math.abs(c.year - b.year) || Math.abs(a.k - km) - Math.abs(c.k - km))
+    .slice(0, 5);
+  return { price, low: price * Math.exp(M.band[0]), high: price * Math.exp(M.band[1]), notes,
+           title: `${MAKES[info.make]} ${info.name}`, year: b.year, similar, ads: info.ads };
+}
+{% else %}
+async function getEstimate(body) {
+  const res = await fetch("/api/estimate", { method: "POST", headers: { "Content-Type": "application/json" },
+                                             body: JSON.stringify(body) });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error);
+  return data;
+}
+{% endif %}
+
 let timer, seq = 0;
 function update() {
   clearTimeout(timer);
@@ -379,11 +422,8 @@ async function run() {
   const body = { model: state.model, year: state.year, mileage: +state.km, plus: +state.km >= 200000,
                  fuel: state.fuel, condition: state.condition, city: state.city };
   try {
-    const res = await fetch("/api/estimate", { method: "POST", headers: { "Content-Type": "application/json" },
-                                               body: JSON.stringify(body) });
-    const data = await res.json();
+    const data = await getEstimate(body);
     if (mine !== seq) return;
-    if (!res.ok) throw new Error(data.error);
     render(data);
   } catch (err) {
     $("d-range").textContent = err.message || "Could not reach the estimator.";

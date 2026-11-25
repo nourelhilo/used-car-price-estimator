@@ -31,6 +31,10 @@ updates as you go. Faded years have no ads for that model. The dashboard on the 
 price, its 80% range and real ads for similar cars (the corner button opens the full list).
 Fuel, condition and city are optional.
 
+No Python server handy? `python export_web.py` writes a static copy to `web/`. The Ridge
+model is a linear formula, so its coefficients go into `web/data.json` and the page computes the
+same estimate in the browser. It's tested to match the Python model.
+
 From the command line:
 
 ```
@@ -87,6 +91,7 @@ Licensed CC BY 4.0. Included in [`data/`](data/) with its data dictionary.
 | `explore.py` | Exploratory analysis: price distribution, depreciation, fuel, condition |
 | `predict.py` | Estimation logic and command-line tool |
 | `app.py`, `templates/index.html` | One-page web app (Flask) |
+| `export_web.py` | Builds `web/`, a static copy of the app (no server) for GitHub Pages |
 | `data/` | JUCars-2024 raw CSV and data dictionary |
 | `results/` | Generated reports, charts, cleaned and flagged listings |
 | `models/` | Trained model bundle (only load joblib files you trust) |
