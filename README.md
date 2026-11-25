@@ -1,4 +1,4 @@
-# Used-car asking prices in Jordan
+# DriveMyCar · used-car asking prices in Jordan
 
 How well can a car's make, model, age, mileage and listed condition predict its asking price
 on Jordanian marketplaces? This project cleans about 11,000 ads from 2024, compares four models,
