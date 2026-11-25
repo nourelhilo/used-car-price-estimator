@@ -1,308 +1,495 @@
-"""Clean JUCars-2024, compare models, evaluate on a held-out set and save the final model.
+"""Clean JUCars-2024, compare models, evaluate once on an untouched test set, save the model.
 
-    python train.py                 # uses data/jucars_2024.csv
-    python train.py --data my.csv   # any CSV with the JUCars-2024 columns
+    python train.py                               # data/jucars_2024.csv
+    python train.py --data new_scrape.csv:2026    # add more data; ":YEAR" = year it was collected
+
+Order of operations (each step only sees what it is allowed to see):
+
+1. Rule-based cleaning of every file (features.hard_clean).
+2. The untouched test set (20%) is split off FIRST: grouped so reposts of one car stay on one
+   side, stratified by price decile so it covers cheap and expensive cars alike. Fixed seed 42,
+   chosen before any result was seen (experiments.py shows why the ratio and seed don't matter).
+3. Junk prices are flagged on the training rows (cleaning.py). The flaggers are then fitted on
+   the clean training rows and applied to the test rows, which never influence them.
+4. Every candidate model is scored with 5-fold grouped cross-validation on the training rows.
+   The model with the lowest CV MAE is selected. The test set plays no part in this.
+5. The selected model and the original v1 pipeline are each scored once on the test set.
+6. Price ranges are calibrated per reliability level on out-of-fold errors (split-conformal),
+   then checked on the test set.
+7. The selected model is refitted on all clean rows and saved with everything predict.py needs.
 """
 
 import argparse
-import math
+import json
+import time
+from pathlib import Path
 
 import joblib
 import matplotlib
 import numpy as np
 import pandas as pd
 from sklearn.base import clone
-from sklearn.compose import ColumnTransformer, TransformedTargetRegressor
-from sklearn.dummy import DummyRegressor
-from sklearn.ensemble import HistGradientBoostingRegressor, RandomForestRegressor
-from sklearn.impute import SimpleImputer
 from sklearn.inspection import permutation_importance
-from sklearn.linear_model import Ridge
-from sklearn.metrics import mean_absolute_error, r2_score
-from sklearn.model_selection import KFold, cross_val_predict, train_test_split
-from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import OneHotEncoder, OrdinalEncoder, StandardScaler, TargetEncoder
+from sklearn.metrics import r2_score
+from sklearn.model_selection import StratifiedGroupKFold
 
+import cleaning
+import models
 from features import (
-    CATEGORICAL, COLLECTION_YEAR, DATA_PATH, FEATURES, HIGH_CARDINALITY, MODEL_PATH,
-    NUMERIC, RESULTS_DIR, TARGET, hard_clean, load_raw, log_ratio,
+    CATEGORICAL, COLLECTION_YEAR, DATA_PATH, FEATURES, MODEL_PATH, RESULTS_DIR, TARGET,
+    hard_clean, load_raw, vehicle_key,
 )
+from reliability import LEVELS, Catalogue, conformal_bands
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
 SEED = 42
-OUTLIER_FACTOR = 3.0      # flag asks below 1/3 of what comparable cars list for
-INTERVAL = (0.10, 0.90)   # 80% price range
-LOW_CARD = [c for c in CATEGORICAL if c not in HIGH_CARDINALITY]
-NUM = NUMERIC + ["mileage_200k_plus"]
-
-
-# --------------------------------------------------------------------------- models
-
-def tree_preprocessor():
-    """Target-encode make/model, ordinal-encode the rest. Order matters for HGB below."""
-    return ColumnTransformer([
-        ("target", TargetEncoder(target_type="continuous",
-                                 cv=KFold(5, shuffle=True, random_state=SEED)), HIGH_CARDINALITY),
-        ("ordinal", OrdinalEncoder(handle_unknown="use_encoded_value", unknown_value=np.nan,
-                                   encoded_missing_value=np.nan), LOW_CARD),
-        ("numeric", "passthrough", NUM),
-    ])
-
-
-def hgb(**kwargs):
-    categorical = list(range(len(HIGH_CARDINALITY), len(HIGH_CARDINALITY) + len(LOW_CARD)))
-    params = dict(max_iter=600, learning_rate=0.05, max_leaf_nodes=31, min_samples_leaf=15,
-                  l2_regularization=1.0, categorical_features=categorical, random_state=SEED)
-    params.update(kwargs)
-    return make_pipeline(tree_preprocessor(), HistGradientBoostingRegressor(**params))
-
-
-def log_target(pipeline):
-    """Train on log(price): errors become relative and predictions can never go negative."""
-    return TransformedTargetRegressor(pipeline, func=np.log, inverse_func=np.exp)
-
-
-def candidates():
-    ridge_pre = ColumnTransformer([
-        ("onehot", OneHotEncoder(handle_unknown="infrequent_if_exist", min_frequency=3), CATEGORICAL),
-        ("numeric", make_pipeline(SimpleImputer(strategy="median"), StandardScaler()), NUM),
-    ])
-    forest = RandomForestRegressor(n_estimators=300, min_samples_leaf=2, max_features=0.5,
-                                   n_jobs=-1, random_state=SEED)
-    forest_pre = tree_preprocessor()
-    forest_pre.set_params(numeric=SimpleImputer(strategy="median"))
-    return {
-        "Median baseline": DummyRegressor(strategy="median"),
-        "Ridge regression (log price)": log_target(make_pipeline(ridge_pre, Ridge(alpha=1.0))),
-        "Random forest (log price)": log_target(make_pipeline(forest_pre, forest)),
-        "Gradient boosting (log price)": log_target(hgb()),
-    }
+TEST_FOLDS = 5            # 1 of 5 grouped, stratified folds = 20% untouched test set
+CV_FOLDS = 5
+COVERAGE = 0.80           # price range target: 80% of real asks inside
+MODEL_VERSION = "2.0.0"
+BLUE, ORANGE, GREY = "#1f6f8b", "#e07b39", "#9aa3a8"
 
 
 # --------------------------------------------------------------------------- metrics
 
 def metrics(y, pred):
-    ape = np.abs(pred - y) / y
+    y, pred = np.asarray(y, float), np.asarray(pred, float)
+    ok = y > 0                                     # percentage errors only for valid prices
+    ape = np.abs(pred[ok] - y[ok]) / y[ok]
     return {
-        "MAE (JOD)": mean_absolute_error(y, pred),
+        "MAE (JOD)": float(np.mean(np.abs(pred - y))),
+        "RMSE (JOD)": float(np.sqrt(np.mean((pred - y) ** 2))),
         "Median abs. error (JOD)": float(np.median(np.abs(pred - y))),
-        "Median % error": float(np.median(ape)) * 100,
-        "Within 15%": float(np.mean(ape <= 0.15)) * 100,
-        "R² (log price)": r2_score(np.log(y), np.log(np.clip(pred, 1, None))),
+        "MAPE": float(np.mean(ape) * 100),
+        "Median % error": float(np.median(ape) * 100),
+        "R² (price)": float(r2_score(y, pred)),
+        "R² (log price)": float(r2_score(np.log(y[ok]), np.log(np.clip(pred[ok], 1, None)))),
+        "Within 5%": float(np.mean(ape <= .05) * 100),
+        "Within 10%": float(np.mean(ape <= .10) * 100),
+        "Within 15%": float(np.mean(ape <= .15) * 100),
+        "Within 20%": float(np.mean(ape <= .20) * 100),
     }
 
 
-def fmt_table(rows, columns):
-    head = "| " + " | ".join(["Model"] + columns) + " |"
-    sep = "|---|" + "---:|" * len(columns)
-    body = []
+METRIC_COLS = list(metrics([1, 2], [1, 2]))
+
+
+def fmt(v, col):
+    if "JOD" in col:
+        return f"{v:,.0f}"
+    if "R²" in col:
+        return f"{v:.3f}"
+    return f"{v:.1f}%"
+
+
+def table(rows, cols=METRIC_COLS, first="Model"):
+    out = ["| " + " | ".join([first] + cols) + " |", "|---|" + "---:|" * len(cols)]
     for name, m in rows.items():
-        cells = []
-        for c in columns:
-            v = m[c]
-            cells.append(f"{v:,.0f}" if "JOD" in c else f"{v:.3f}" if "R²" in c else f"{v:.1f}%")
-        body.append(f"| {name} | " + " | ".join(cells) + " |")
-    return "\n".join([head, sep, *body])
+        out.append(f"| {name} | " + " | ".join(fmt(m[c], c) for c in cols) + " |")
+    return "\n".join(out)
+
+
+# --------------------------------------------------------------------------- data
+
+def load_all(specs):
+    frames, logs = [], {}
+    for spec in specs:
+        path, _, year = str(spec).partition(":")
+        raw = load_raw(Path(path), int(year) if year else COLLECTION_YEAR)
+        clean, log = hard_clean(raw)
+        frames.append(clean)
+        logs[Path(path).name] = log
+    data = pd.concat(frames, ignore_index=True)
+    data["key"] = vehicle_key(data)
+    return data, logs
+
+
+def price_strata(y):
+    return pd.qcut(np.log(y), 10, labels=False, duplicates="drop")
+
+
+def split_test(df):
+    folds = StratifiedGroupKFold(TEST_FOLDS, shuffle=True, random_state=SEED)
+    dev_idx, test_idx = next(folds.split(df, price_strata(df[TARGET]), df["key"]))
+    return df.iloc[dev_idx].reset_index(drop=True), df.iloc[test_idx].reset_index(drop=True)
+
+
+def cv_folds(df):
+    return list(StratifiedGroupKFold(CV_FOLDS, shuffle=True, random_state=SEED)
+                .split(df, price_strata(df[TARGET]), df["key"]))
+
+
+def oof_predict(model, df, folds):
+    oof = np.zeros(len(df))
+    for tr, va in folds:
+        fitted = clone(model).fit(df.iloc[tr][FEATURES], df.iloc[tr][TARGET])
+        oof[va] = fitted.predict(df.iloc[va][FEATURES])
+    return oof
 
 
 # --------------------------------------------------------------------------- plots
 
-def plot_pred_vs_actual(y, pred, path):
+def save(fig, name):
+    fig.savefig(RESULTS_DIR / name, dpi=150)
+    plt.close(fig)
+
+
+def plot_pred_vs_actual(y, pred):
     fig, ax = plt.subplots(figsize=(6.5, 6), layout="constrained")
-    ax.scatter(y, pred, s=8, alpha=0.3, color="#1f6f8b", edgecolors="none")
+    ax.scatter(y, pred, s=8, alpha=.3, color=BLUE, edgecolors="none")
     lo, hi = min(y.min(), pred.min()), max(y.max(), pred.max())
     ax.plot([lo, hi], [lo, hi], "--", color="#333", lw=1, label="Perfect prediction")
-    ax.set(xscale="log", yscale="log", xlabel="Actual asking price (JOD)",
-           ylabel="Predicted asking price (JOD)", title="Held-out listings: predicted vs actual")
+    ax.set(xscale="log", yscale="log", xlabel="Actual asking price (JOD)", ylabel="Predicted (JOD)",
+           title="Untouched test set: predicted vs actual")
     ax.legend()
-    fig.savefig(path, dpi=150)
-    plt.close(fig)
+    save(fig, "predicted_vs_actual.png")
 
 
-def plot_importance(importance, path):
-    imp = importance.sort_values()
+def plot_residuals(y, pred):
+    r = np.log(y / pred)
+    fig, ax = plt.subplots(figsize=(7, 4), layout="constrained")
+    ax.hist(np.clip(r, -1, 1), bins=80, color=BLUE)
+    ax.axvline(0, color="#333", lw=1)
+    ax.set(xlabel="log(actual / predicted)   (0.1 ≈ 10% under-predicted; clipped at ±1)",
+           ylabel="Test listings", title="Residual distribution (test set)")
+    save(fig, "residuals.png")
+
+
+def plot_bar(series, counts, name, title, xlabel):
+    fig, ax = plt.subplots(figsize=(8, max(3.2, .38 * len(series) + 1)), layout="constrained")
+    labels = [f"{k} (n={counts[k]})" for k in series.index]
+    bars = ax.barh(labels[::-1], series.values[::-1], color=BLUE)
+    ax.bar_label(bars, labels=[f"{v:.1f}%" for v in series.values[::-1]], padding=3)
+    ax.set(xlabel=xlabel, title=title)
+    ax.margins(x=.15)
+    save(fig, name)
+
+
+def plot_model_comparison(cv):
+    names = [n for n in cv if n != "Median baseline"]
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4), layout="constrained")
+    for ax, col in zip(axes, ["Median % error", "Within 15%"]):
+        vals = [cv[n][col] for n in names]
+        bars = ax.barh(names[::-1], vals[::-1], color=[ORANGE if n == names[-1] else BLUE for n in names][::-1])
+        ax.bar_label(bars, labels=[f"{v:.1f}%" for v in vals[::-1]], padding=3)
+        ax.set(title=f"{col} (5-fold grouped CV)")
+        ax.margins(x=.18)
+    save(fig, "model_comparison.png")
+
+
+def plot_importance(imp):
+    imp = imp.sort_values()
     fig, ax = plt.subplots(figsize=(7, 5), layout="constrained")
-    ax.barh(imp.index, imp.values, color="#1f6f8b")
-    ax.set(xlabel="Increase in test MAE when the feature is shuffled (JOD)",
-           title="Which features the model relies on")
-    fig.savefig(path, dpi=150)
-    plt.close(fig)
+    ax.barh(imp.index, imp.values, color=BLUE)
+    ax.set(xlabel="Increase in test MAE when the input is shuffled (JOD)",
+           title="Which inputs the model relies on (permutation importance)")
+    save(fig, "feature_importance.png")
 
 
-def plot_error_by_price(y, pred, path):
-    bands = pd.cut(y, [0, 3000, 6000, 10000, 15000, 25000, 50000, np.inf],
-                   labels=["<3k", "3–6k", "6–10k", "10–15k", "15–25k", "25–50k", "50k+"])
-    pct = (np.abs(pred - y) / y * 100).groupby(bands, observed=True).median()
-    counts = bands.value_counts().reindex(pct.index)
-    fig, ax = plt.subplots(figsize=(7.5, 4), layout="constrained")
-    bars = ax.bar([f"{b}\n(n={c})" for b, c in counts.items()], pct.values, color="#1f6f8b")
-    ax.bar_label(bars, labels=[f"{v:.0f}%" for v in pct.values], padding=3)
-    ax.set(xlabel="Actual asking price (JOD)", ylabel="Median % error",
-           title="Typical error by price range (held-out listings)")
-    ax.margins(y=0.15)
-    fig.savefig(path, dpi=150)
-    plt.close(fig)
+# --------------------------------------------------------------------------- segments
+
+def segment_table(frame, by, min_n=15):
+    g = frame.groupby(by, observed=True)
+    out = pd.DataFrame({
+        "n": g.size(),
+        "Median % error": g["ape"].median() * 100,
+        "Within 15%": g["ape"].apply(lambda s: (s <= .15).mean() * 100),
+        "MAE (JOD)": g["abs_err"].mean(),
+        "Median bias": g["log_res"].median().apply(lambda v: (np.exp(v) - 1) * 100),
+    })
+    return out[out["n"] >= min_n]
+
+
+def md_segment(df, first):
+    head = f"| {first} | n | Median % error | Within 15% | MAE (JOD) | Median bias |"
+    lines = [head, "|---|---:|---:|---:|---:|---:|"]
+    for k, r in df.iterrows():
+        lines.append(f"| {k} | {int(r['n'])} | {r['Median % error']:.1f}% | {r['Within 15%']:.1f}% | "
+                     f"{r['MAE (JOD)']:,.0f} | {r['Median bias']:+.1f}% |")
+    return "\n".join(lines)
 
 
 # --------------------------------------------------------------------------- main
 
-def flag_outliers(df):
-    """Flag asks far below comparable cars: down payments, instalments and placeholders.
-
-    Each row is judged by a model that never saw it (out-of-fold). The model uses absolute
-    error on log price, so it follows the median ask and is not dragged down by the junk it
-    is hunting. Two passes: the second re-estimates without the first pass's junk. Only the
-    cheap side is flagged; unusually expensive asks were checked by hand and are mostly
-    genuine luxury or rare cars.
-    """
-    folds = KFold(n_splits=5, shuffle=True, random_state=SEED)
-    robust = log_target(hgb(loss="absolute_error"))
-    limit = -math.log(OUTLIER_FACTOR)
-
-    oof = pd.Series(cross_val_predict(robust, df[FEATURES], df[TARGET], cv=folds), index=df.index)
-    flagged = np.log(df[TARGET]) - np.log(oof) < limit
-    keep = df.loc[~flagged]
-    oof2 = pd.Series(cross_val_predict(robust, keep[FEATURES], keep[TARGET], cv=folds), index=keep.index)
-    oof.loc[keep.index] = oof2
-    flagged.loc[keep.index] = np.log(keep[TARGET]) - np.log(oof2) < limit
-    return flagged, oof, df[TARGET] / oof
-
-
-def train(data_path):
+def train(specs):
+    t0 = time.time()
     RESULTS_DIR.mkdir(exist_ok=True)
     MODEL_PATH.parent.mkdir(exist_ok=True)
 
-    raw = load_raw(data_path)
-    clean, log = hard_clean(raw)
-    print(f"Rule-based cleaning kept {len(clean):,} of {len(raw):,} rows", flush=True)
+    data, logs = load_all(specs)
+    print(f"Rule-based cleaning kept {len(data):,} rows", flush=True)
 
-    print("Flagging implausible asking prices (down payments, placeholders)...", flush=True)
-    flagged, oof, ratio = flag_outliers(clean)
-    out = clean.loc[flagged, ["make", "model", "year", "mileage", "fuel_type", TARGET]].copy()
-    out["typical_price"] = oof[flagged].round(-1)
-    out["ratio"] = ratio[flagged].round(2)
-    out.sort_values("ratio").to_csv(RESULTS_DIR / "flagged_listings.csv", index=False)
-    log[f"ask under 1/{OUTLIER_FACTOR:g} of comparable cars (down payments, placeholders)"] = int(flagged.sum())
-    data = clean.loc[~flagged].reset_index(drop=True)
-    log["final rows"] = len(data)
-    data.to_csv(RESULTS_DIR / "clean_listings.csv", index=False)
-    print(f"Flagged {flagged.sum():,} rows; {len(data):,} remain", flush=True)
+    # 2) Untouched test set, before anything is learned from the data.
+    dev, test = split_test(data)
+    print(f"Split: {len(dev):,} development / {len(test):,} untouched test", flush=True)
 
-    X, y = data[FEATURES], data[TARGET]
-    X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.2, random_state=SEED)
+    # 3) Junk prices: judged on dev out-of-fold; test judged by dev-only flaggers.
+    print("Flagging placeholder and down-payment prices...", flush=True)
+    dev_reason, est_a, est_b = cleaning.flag_training_rows(dev)
+    dev_clean = dev[dev_reason == ""].reset_index(drop=True)
+    flagger = cleaning.Flagger().fit(dev_clean)
+    test_reason = flagger.reasons(test)
+    test_clean = test[test_reason == ""].reset_index(drop=True)
+    print(f"Flagged {(dev_reason != '').sum():,} dev rows and {(test_reason != '').sum():,} test rows", flush=True)
 
-    # 1) Model selection with 5-fold CV on the training split only.
-    folds = KFold(n_splits=5, shuffle=True, random_state=SEED)
-    cv, oof = {}, {}
-    for name, model in candidates().items():
-        print(f"Cross-validating {name}...", flush=True)
-        oof[name] = cross_val_predict(model, X_tr, y_tr, cv=folds)
-        cv[name] = metrics(y_tr.to_numpy(), oof[name])
+    # 4) Model selection on dev only.
+    folds = cv_folds(dev_clean)
+    cv, train_fit, oof = {}, {}, {}
+    for name, model in models.candidates().items():
+        t = time.time()
+        oof[name] = oof_predict(model, dev_clean, folds)
+        cv[name] = metrics(dev_clean[TARGET], oof[name])
+        fitted = clone(model).fit(dev_clean[FEATURES], dev_clean[TARGET])
+        train_fit[name] = metrics(dev_clean[TARGET], fitted.predict(dev_clean[FEATURES]))
+        print(f"  CV {name}: median error {cv[name]['Median % error']:.2f}%, "
+              f"MAE {cv[name]['MAE (JOD)']:,.0f} ({time.time() - t:.0f}s)", flush=True)
     best = min((n for n in cv if n != "Median baseline"), key=lambda n: cv[n]["MAE (JOD)"])
     print(f"Selected: {best}", flush=True)
 
-    # 2) One look at the held-out test split.
-    fitted = {n: clone(candidates()[n]).fit(X_tr, y_tr) for n in ["Median baseline", best]}
-    test = {n: metrics(y_te.to_numpy(), m.predict(X_te)) for n, m in fitted.items()}
-    pred_te = fitted[best].predict(X_te)
+    # 5) One look at the test set: new model, original model on new cleaning, original pipeline.
+    final_dev = clone(models.candidates()[best]).fit(dev_clean[FEATURES], dev_clean[TARGET])
+    pred_clean = final_dev.predict(test_clean[FEATURES])
+    pred_all = final_dev.predict(test[FEATURES])
+    v1_new_clean = models.ridge_v1().fit(dev_clean[FEATURES], dev_clean[TARGET])
+    v1_flags = cleaning.original_low_side_filter(dev)
+    dev_v1 = dev[~v1_flags]
+    v1_pipeline = models.ridge_v1().fit(dev_v1[FEATURES], dev_v1[TARGET])
+    median_base = models.candidates()["Median baseline"].fit(dev_clean[FEATURES], dev_clean[TARGET])
 
-    # 80% price range: spread of out-of-fold log errors on the training split.
-    residuals = np.log(y_tr.to_numpy()) - np.log(oof[best])
-    band = np.quantile(residuals, INTERVAL)
-    lo, hi = pred_te * np.exp(band[0]), pred_te * np.exp(band[1])
-    coverage = float(np.mean((y_te >= lo) & (y_te <= hi))) * 100
+    test_rows = {
+        "Median baseline": metrics(test_clean[TARGET], median_base.predict(test_clean[FEATURES])),
+        "Original pipeline (v1 cleaning + v1 Ridge)": metrics(test_clean[TARGET], v1_pipeline.predict(test_clean[FEATURES])),
+        "v1 Ridge on the new cleaning": metrics(test_clean[TARGET], v1_new_clean.predict(test_clean[FEATURES])),
+        f"Improved: {best}": metrics(test_clean[TARGET], pred_clean),
+    }
+    test_all_rows = {
+        "Original pipeline (v1 cleaning + v1 Ridge)": metrics(test[TARGET], v1_pipeline.predict(test[FEATURES])),
+        f"Improved: {best}": metrics(test[TARGET], pred_all),
+    }
+    # Original pipeline judged by its own filter on the test rows (its original reporting style).
+    v1_test_keep = ~cleaning.original_low_side_filter(pd.concat([dev, test], ignore_index=True)).iloc[len(dev):].to_numpy()
+    test_rows_v1view = {
+        "Original pipeline (v1 cleaning + v1 Ridge)": metrics(test[TARGET][v1_test_keep], v1_pipeline.predict(test[FEATURES][v1_test_keep])),
+        f"Improved: {best}": metrics(test[TARGET][v1_test_keep], final_dev.predict(test[FEATURES][v1_test_keep])),
+    }
+    print(f"Test: median error {test_rows[f'Improved: {best}']['Median % error']:.2f}% vs original "
+          f"{test_rows['Original pipeline (v1 cleaning + v1 Ridge)']['Median % error']:.2f}%", flush=True)
 
-    # Permutation importance on the test split.
-    print("Computing feature importance...", flush=True)
-    perm = permutation_importance(fitted[best], X_te, y_te, scoring="neg_mean_absolute_error",
-                                  n_repeats=5, random_state=SEED, n_jobs=-1)
-    importance = pd.Series(perm.importances_mean, index=FEATURES).sort_values(ascending=False)
+    # 6) Reliability levels and conformal ranges (OOF on dev, verified on test).
+    oof_levels = pd.Series("", index=dev_clean.index, dtype=object)
+    for tr, va in folds:
+        cat = Catalogue(dev_clean.iloc[tr])
+        oof_levels.iloc[va] = cat.levels(dev_clean.iloc[va]).to_numpy()
+    log_res = np.log(dev_clean[TARGET].to_numpy() / oof[best])
+    bands = conformal_bands(log_res, oof_levels.to_numpy(), COVERAGE)
+    dev_cat = Catalogue(dev_clean)
+    test_levels = dev_cat.levels(test_clean)
+    lo = pred_clean * np.exp(test_levels.map(lambda l: bands[l][0]))
+    hi = pred_clean * np.exp(test_levels.map(lambda l: bands[l][1]))
+    inside = (test_clean[TARGET] >= lo) & (test_clean[TARGET] <= hi)
+    interval_rows = []
+    for level in LEVELS:
+        m = test_levels == level
+        interval_rows.append({
+            "level": level, "cv_n": bands[level][2], "test_n": int(m.sum()),
+            "low": np.exp(bands[level][0]) - 1, "high": np.exp(bands[level][1]) - 1,
+            "coverage": float(inside[m].mean() * 100) if m.any() else float("nan"),
+            "median_error": float((np.abs(pred_clean[m] - test_clean[TARGET][m]) / test_clean[TARGET][m]).median() * 100) if m.any() else float("nan"),
+        })
+    coverage_all = float(inside.mean() * 100)
 
-    plot_pred_vs_actual(y_te.to_numpy(), pred_te, RESULTS_DIR / "predicted_vs_actual.png")
-    plot_importance(importance.head(12), RESULTS_DIR / "feature_importance.png")
-    plot_error_by_price(y_te.reset_index(drop=True), pd.Series(pred_te), RESULTS_DIR / "error_by_price.png")
+    # Segment analysis on the test set.
+    seg = test_clean.copy()
+    seg["pred"] = pred_clean
+    seg["ape"] = np.abs(seg["pred"] - seg[TARGET]) / seg[TARGET]
+    seg["abs_err"] = np.abs(seg["pred"] - seg[TARGET])
+    seg["log_res"] = np.log(seg[TARGET] / seg["pred"])
+    seg["level"] = test_levels.to_numpy()
+    seg["price band"] = pd.cut(seg[TARGET], [0, 3000, 6000, 10000, 15000, 25000, 50000, np.inf],
+                               labels=["<3k", "3–6k", "6–10k", "10–15k", "15–25k", "25–50k", "50k+"])
+    seg["model year"] = pd.cut(seg["year"], [0, 2004, 2009, 2014, 2018, 2021, 2030],
+                               labels=["≤2004", "2005–09", "2010–14", "2015–18", "2019–21", "2022+"])
+    seg["ads of this model"] = pd.cut(seg["model"].map(dev_clean["model"].value_counts()).fillna(0),
+                                      [-1, 9, 49, 119, 1e9], labels=["<10", "10–49", "50–119", "120+"])
+    top_makes = seg["make"].value_counts().head(15).index
+    segments = {
+        "make": segment_table(seg[seg["make"].isin(top_makes)], "make").sort_values("n", ascending=False),
+        "price band": segment_table(seg, "price band", 5),
+        "model year": segment_table(seg, "model year", 5),
+        "fuel": segment_table(seg[seg["fuel_type"] != "Unknown"], "fuel_type"),
+        "ads of this model": segment_table(seg, "ads of this model", 5),
+        "body": segment_table(seg[seg["body_type"] != "Unknown"], "body_type"),
+    }
 
-    write_report(data_path, log, data, X_tr, X_te, cv, best, test, coverage, band, importance)
+    print("Permutation importance on the test set...", flush=True)
+    perm = permutation_importance(final_dev, test_clean[FEATURES], test_clean[TARGET],
+                                  scoring="neg_mean_absolute_error", n_repeats=3, random_state=SEED, n_jobs=1)
+    importance = pd.Series(perm.importances_mean, index=FEATURES).drop("collection_year").sort_values(ascending=False)
 
-    # 3) Refit the chosen model and the interval models on all clean rows for use.
-    print("Refitting on all clean rows...", flush=True)
+    # Plots.
+    y_te = test_clean[TARGET].to_numpy()
+    plot_pred_vs_actual(y_te, pred_clean)
+    plot_residuals(y_te, pred_clean)
+    plot_model_comparison(cv)
+    plot_importance(importance.head(14))
+    plot_bar(segments["make"]["Median % error"], segments["make"]["n"], "error_by_make.png",
+             "Median % error by make (test set, 15 most common)", "Median % error")
+    plot_bar(segments["price band"]["Median % error"], segments["price band"]["n"], "error_by_price.png",
+             "Median % error by actual asking price (test set)", "Median % error")
+    plot_bar(segments["model year"]["Median % error"], segments["model year"]["n"], "error_by_year.png",
+             "Median % error by model year (test set)", "Median % error")
+
+    # Outputs: cleaned and flagged rows.
+    flagged = pd.concat([
+        dev[dev_reason != ""].assign(reason=dev_reason[dev_reason != ""], comparable_gbm=est_a[dev_reason != ""].round(-1),
+                                     comparable_ridge=est_b[dev_reason != ""].round(-1), split="development"),
+        test[test_reason != ""].assign(reason=test_reason[test_reason != ""], split="test"),
+    ])
+    flagged[["split", "reason", "make", "model", "year", "mileage_text", "fuel_type", TARGET,
+             "comparable_gbm", "comparable_ridge"]].sort_values(["reason", TARGET]).to_csv(
+        RESULTS_DIR / "flagged_listings.csv", index=False)
+    all_clean = pd.concat([dev_clean, test_clean], ignore_index=True)
+    all_clean.drop(columns=["key"]).to_csv(RESULTS_DIR / "clean_listings.csv", index=False)
+
+    write_report(specs, logs, data, dev, test, dev_reason, test_reason, dev_clean, test_clean, cv, train_fit,
+                 best, test_rows, test_all_rows, test_rows_v1view, interval_rows, coverage_all,
+                 segments, importance)
+
+    # 7) Refit on every clean row and save.
+    print("Refitting the selected model on all clean rows...", flush=True)
+    final = clone(models.candidates()[best]).fit(all_clean[FEATURES], all_clean[TARGET])
+    catalogue = Catalogue(all_clean)
     bundle = {
-        "model": clone(candidates()[best]).fit(X, y),
-        "band": tuple(float(v) for v in band),
+        "version": MODEL_VERSION,
+        "trained_at": pd.Timestamp.now(tz="UTC").isoformat(timespec="seconds"),
+        "model": final,
         "model_name": best,
-        "interval": INTERVAL,
         "features": FEATURES,
-        "models_by_make": data.groupby("make")["model"].agg(lambda s: sorted(s.unique())).to_dict(),
-        "model_counts": data["model"].value_counts().to_dict(),
-        "choices": {c: sorted(data[c].unique()) for c in CATEGORICAL if c not in HIGH_CARDINALITY},
-        "year_range": (int(data["year"].min()), int(data["year"].max())),
-        "test_metrics": test[best],
-        "baseline_metrics": test["Median baseline"],
+        "bands": {k: (v[0], v[1]) for k, v in bands.items()},
+        "band": bands["medium"][:2],                      # kept for older callers
+        "interval": ((1 - COVERAGE) / 2, 1 - (1 - COVERAGE) / 2),
+        "coverage_target": COVERAGE,
+        "interval_check": interval_rows,
+        "catalogue": catalogue,
+        "models_by_make": all_clean.groupby("make")["model"].agg(lambda s: sorted(s.unique())).to_dict(),
+        "model_counts": catalogue.model_counts,
+        "choices": {c: sorted(all_clean[c].unique()) for c in CATEGORICAL if c not in ("make", "model")},
+        "year_range": (int(all_clean["year"].min()), int(all_clean["year"].max())),
+        "collection_year": int(all_clean["collection_year"].max()),
+        "test_metrics": test_rows[f"Improved: {best}"],
+        "baseline_metrics": test_rows["Median baseline"],
+        "original_metrics": test_rows["Original pipeline (v1 cleaning + v1 Ridge)"],
         "cv_metrics": cv,
-        "n_test": len(X_te),
-        "n_flagged": int(flagged.sum()),
-        "n_raw": len(raw),
-        "collection_year": COLLECTION_YEAR,
+        "n_train": len(all_clean),
+        "n_test": len(test_clean),
+        "n_flagged": int((dev_reason != "").sum() + (test_reason != "").sum()),
+        "n_raw": int(sum(v["raw rows"] for v in logs.values())),
     }
     joblib.dump(bundle, MODEL_PATH, compress=3)
-    print(f"Saved {MODEL_PATH.relative_to(MODEL_PATH.parents[1])}")
-    print(f"Test MAE {test[best]['MAE (JOD)']:,.0f} JOD vs baseline "
-          f"{test['Median baseline']['MAE (JOD)']:,.0f} JOD")
+    info = {k: bundle[k] for k in ["version", "trained_at", "model_name", "coverage_target", "year_range",
+                                   "collection_year", "test_metrics", "original_metrics", "n_train", "n_test",
+                                   "n_flagged", "n_raw"]}
+    info["bands"] = {k: [round(np.exp(v[0]) - 1, 4), round(np.exp(v[1]) - 1, 4)] for k, v in bundle["bands"].items()}
+    (RESULTS_DIR / "model_info.json").write_text(json.dumps(info, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(f"Saved {MODEL_PATH.relative_to(MODEL_PATH.parents[1])} in {time.time() - t0:.0f}s")
 
 
-def write_report(data_path, log, data, X_tr, X_te, cv, best, test, coverage, band, importance):
-    cols = ["MAE (JOD)", "Median abs. error (JOD)", "Median % error", "Within 15%", "R² (log price)"]
-    base_mae, best_mae = test["Median baseline"]["MAE (JOD)"], test[best]["MAE (JOD)"]
+def write_report(specs, logs, data, dev, test, dev_reason, test_reason, dev_clean, test_clean, cv, train_fit,
+                 best, test_rows, test_all_rows, test_rows_v1view, interval_rows, coverage_all, segments, importance):
+    new, old = test_rows[f"Improved: {best}"], test_rows["Original pipeline (v1 cleaning + v1 Ridge)"]
+    short = ["MAE (JOD)", "Median % error", "Within 15%", "R² (log price)"]
+    reasons = pd.concat([dev_reason, test_reason]).value_counts().drop("", errors="ignore")
+    log_lines = []
+    for name, log in logs.items():
+        log_lines += [f"| {name}: {k} | {v:,} |" for k, v in log.items()]
+    gap = {n: {"Train MdAPE": train_fit[n]["Median % error"], "CV MdAPE": cv[n]["Median % error"],
+               "Train R² (log)": train_fit[n]["R² (log price)"], "CV R² (log)": cv[n]["R² (log price)"]}
+           for n in cv if n != "Median baseline"}
     lines = [
-        "# Results: used-car asking prices in Jordan", "",
-        f"Data: `{data_path.name}` (JUCars-2024, ads scraped during 2024 from OpenSooq, Dubizzle, "
-        "Motory, AutoBeeb and Dooz). Prices are **asking** prices, not sale prices.", "",
-        "## Cleaning", "",
-        "| Step | Rows |", "|---|---:|",
-        *[f"| {k} | {v:,} |" for k, v in log.items()],
-        "",
-        f"The last filter compares each ad with an out-of-fold estimate (a model that never saw "
-        f"that ad). Asks below 1/{OUTLIER_FACTOR:g} of the estimate are almost always down "
-        "payments, monthly instalments or placeholder prices such as 1,000 JOD for a 2023 Range "
-        "Rover. They are listed in [`flagged_listings.csv`](flagged_listings.csv) for review. "
-        "Unusually high asks are kept: spot checks showed they are mostly real luxury or rare cars.", "",
-        f"Final data: **{len(data):,}** listings, {data['make'].nunique()} makes, "
-        f"{data['model'].nunique()} models. Split: {len(X_tr):,} train / {len(X_te):,} test.", "",
-        "## Model selection (5-fold CV on the training split)", "",
-        fmt_table(cv, cols), "",
-        f"Selected **{best}** (lowest CV MAE).", "",
-        "## Held-out test set", "",
-        fmt_table(test, cols), "",
-        f"The model cuts average error by **{base_mae - best_mae:,.0f} JOD "
-        f"({(base_mae - best_mae) / base_mae:.0%})** versus always guessing the median. "
-        f"Half of test cars are within **{test[best]['Median % error']:.1f}%** of their asking price.", "",
-        f"**Price range.** The estimate comes with an 80% range of "
-        f"{np.exp(band[0]) - 1:+.0%} / {np.exp(band[1]) - 1:+.0%}, taken from cross-validated errors "
-        f"on the training split. On the test set it contained the actual ask for "
-        f"**{coverage:.1f}%** of cars.", "",
+        "# DriveMyCar model report", "",
+        "Generated by `python train.py`. Every number below is computed by that script; "
+        "nothing is typed in by hand. Prices are **advertised asking prices**, not sale prices.", "",
+        "## Before and after (untouched test set)", "",
+        f"Both pipelines were trained on the same {len(dev):,} development rows (each with its own "
+        f"cleaning) and scored once on the same {len(test_clean):,} clean test rows, which no step of "
+        "model selection, cleaning or calibration ever saw.", "",
+        "| Metric | Original model | Improved model |", "|---|---:|---:|",
+        *[f"| {c} | {fmt(old[c], c)} | {fmt(new[c], c)} |" for c in METRIC_COLS], "",
+        f"Improved model: **{best}**. 80% price range coverage on the test set: **{coverage_all:.1f}%**.", "",
+        "### Where the gain comes from", "",
+        table({k: v for k, v in test_rows.items()}, short, "Pipeline (scored on the clean test set)"), "",
+        "The middle row trains the original Ridge on the new cleaning: the difference between rows 2 and 3 "
+        "is the cleaning, between rows 3 and 4 the model.", "",
+        "### Robustness checks", "",
+        "Scored on **every** rule-cleaned test row, including the ones the flaggers judged to be "
+        "placeholders or deposits (so no cleaning decision can flatter the score):", "",
+        table(test_all_rows, short, "Pipeline (all test rows)"), "",
+        "Scored on the test rows the *original* filter would have kept (the original project's own "
+        "reporting basis):", "",
+        table(test_rows_v1view, short, "Pipeline (v1-filtered test rows)"), "",
+        "## Data cleaning", "",
+        "| Step | Rows |", "|---|---:|", *log_lines, "",
+        f"After the rule-based steps: {len(data):,} rows, split into {len(dev):,} development and "
+        f"{len(test):,} untouched test rows (grouped by vehicle, stratified by price, seed {SEED}).", "",
+        "| Flag reason | Rows |", "|---|---:|", *[f"| {k} | {v:,} |" for k, v in reasons.items()], "",
+        f"Final: **{len(dev_clean):,}** development and **{len(test_clean):,}** test rows "
+        f"({len(dev_clean) + len(test_clean):,} total). Every flagged row and its reason is in "
+        "[`flagged_listings.csv`](flagged_listings.csv). See `cleaning.py` for why each rule exists.", "",
+        "## Model selection (5-fold grouped CV on the development rows)", "",
+        table(cv), "",
+        f"Selected **{best}** (lowest CV MAE). Hyperparameters and blend weights come from "
+        "`experiments.py` (see [`EXPERIMENTS.md`](EXPERIMENTS.md)), which also only uses development rows.", "",
+        "![Model comparison](model_comparison.png)", "",
+        "### Training fit vs cross-validation (overfitting check)", "",
+        "| Model | Train median % error | CV median % error | Train R² (log) | CV R² (log) |",
+        "|---|---:|---:|---:|---:|",
+        *[f"| {n} | {g['Train MdAPE']:.1f}% | {g['CV MdAPE']:.1f}% | {g['Train R² (log)']:.3f} | {g['CV R² (log)']:.3f} |"
+          for n, g in gap.items()], "",
+        "Forests fit their training rows almost perfectly, which is normal for them; only the CV column "
+        "says how they do on unseen cars.", "",
+        "## Price ranges and reliability", "",
+        f"Each estimate gets a reliability level (see `reliability.py`) and an {COVERAGE:.0%} range "
+        "calibrated for that level with split-conformal prediction on out-of-fold errors. The test "
+        "column checks whether the range holds what it claims on cars it never saw.", "",
+        "| Level | CV rows | Test rows | Range | Test coverage | Test median % error |",
+        "|---|---:|---:|---|---:|---:|",
+        *[f"| {r['level']} | {r['cv_n']:,} | {r['test_n']:,} | {r['low']:+.0%} / {r['high']:+.0%} | "
+          f"{r['coverage']:.1f}% | {r['median_error']:.1f}% |" for r in interval_rows], "",
         "![Predicted vs actual](predicted_vs_actual.png)", "",
-        "![Error by price](error_by_price.png)", "",
+        "![Residuals](residuals.png)", "",
+        "## Where the model is weaker (test set)", "",
+        "Median bias > 0 means real asks are above the estimate (the model under-prices that group).", "",
+    ]
+    for name, df in segments.items():
+        lines += [f"### By {name}", "", md_segment(df, name.capitalize()), ""]
+    lines += [
+        "![By make](error_by_make.png)", "", "![By price](error_by_price.png)", "",
+        "![By year](error_by_year.png)", "",
         "## What drives the estimate", "",
-        "Permutation importance: how much test MAE rises when one feature is shuffled.", "",
-        "| Feature | MAE increase (JOD) |", "|---|---:|",
-        *[f"| {f} | {v:,.0f} |" for f, v in importance.items()],
-        "",
+        "Permutation importance on the test set: how much MAE rises when one input is shuffled. "
+        "This describes the model, not cause and effect in the market.", "",
+        "| Input | MAE increase (JOD) |", "|---|---:|",
+        *[f"| {f} | {v:,.0f} |" for f, v in importance.items()], "",
         "![Feature importance](feature_importance.png)", "",
         "## Limitations", "",
-        "- One year of ads (2024). Prices in 2025–26 will have moved, especially for EVs.",
+        "- One snapshot of ads (2024). Prices have moved since, EVs especially. There are no listing "
+        "dates, so a chronological split is impossible and the model cannot track trends.",
         "- Asking prices, not transaction prices; sellers often negotiate down.",
         "- Mileage is only known in 10,000 km bands, and everything above 200,000 km is one bucket.",
-        "- Accident history, trim level and options are not in the data.",
-        "- The down-payment filter uses a model's idea of a fair price, so it can also remove a few "
-        "genuine bargains (for example damaged cars sold cheaply). Test scores exclude those ads.",
-        "",
+        "- Trim, engine size, accident and service history, owners and options are not in the data. "
+        "Two cars that look identical here can differ a lot in reality, which caps the accuracy.",
+        "- Rare models (fewer than 10 ads) and very expensive cars are much less accurate; the "
+        "reliability level and the wider range say so for each estimate.",
+        "- The cleaning flags removed asks that two models both found implausible. A few genuine "
+        "bargains or collector cars can be among them; all are listed for review.", "",
     ]
     (RESULTS_DIR / "REPORT.md").write_text("\n".join(lines), encoding="utf-8")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--data", type=lambda p: __import__("pathlib").Path(p), default=DATA_PATH)
-    train(parser.parse_args().data)
+    parser.add_argument("--data", action="append", help="CSV with JUCars-2024 columns, optionally PATH:YEAR")
+    args = parser.parse_args()
+    train(args.data or [str(DATA_PATH)])

@@ -41,7 +41,7 @@ def main():
     df = load_clean()
     df["age"] = COLLECTION_YEAR - df["year"]
     lines = ["# Exploratory analysis", "",
-             f"{len(df):,} cleaned used-car listings from 2024 (after removing down-payment ads).", ""]
+             f"{len(df):,} cleaned used-car listings from 2024 (after removing placeholder and down-payment prices).", ""]
 
     # 1. Price distribution
     fig, ax = plt.subplots(figsize=(7, 4), layout="constrained")

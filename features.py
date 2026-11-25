@@ -37,7 +37,9 @@ CATEGORICAL = [
     "battery_capacity", "battery_range", "color",
 ]
 HIGH_CARDINALITY = ["make", "model"]     # target-encoded for tree models
-FEATURES = NUMERIC + ["mileage_200k_plus"] + CATEGORICAL
+# collection_year lets several scrapes (2024, 2026, ...) be combined: age is measured from the
+# year the ad was collected, and the models can learn a market-level shift between years.
+FEATURES = NUMERIC + ["mileage_200k_plus", "collection_year"] + CATEGORICAL
 
 # Shortened labels for long raw values so the CLI is easier to type.
 BODY_CONDITION_SHORT = {
@@ -48,8 +50,11 @@ BODY_CONDITION_SHORT = {
 }
 
 
-def load_raw(path=DATA_PATH):
-    return pd.read_csv(path, low_memory=False)
+def load_raw(path=DATA_PATH, collection_year=COLLECTION_YEAR):
+    raw = pd.read_csv(path, low_memory=False)
+    if "collection_year" not in raw:
+        raw["collection_year"] = collection_year
+    return raw
 
 
 def hard_clean(raw):
@@ -101,6 +106,9 @@ def prepare_features(df):
     df.loc[plus & df["mileage"].isna(), "mileage"] = MILEAGE_200K_PLUS
     df["year"] = pd.to_numeric(df["year"], errors="coerce").astype(float)
     df["seats"] = pd.to_numeric(df.get("seats"), errors="coerce").astype(float)
+    if "collection_year" not in df:
+        df["collection_year"] = COLLECTION_YEAR
+    df["collection_year"] = pd.to_numeric(df["collection_year"]).astype(float)
 
     if "body_condition" in df:
         df["body_condition"] = df["body_condition"].replace(BODY_CONDITION_SHORT)
@@ -121,3 +129,34 @@ def prepare_features(df):
 
 def log_ratio(price, predicted):
     return np.abs(np.log(price) - np.log(predicted))
+
+
+# --------------------------------------------------------------------------- engineered features
+# Everything below is computed from the raw input columns *inside* the saved model pipeline
+# (see models.py), so training and prediction can never disagree about how a feature is made.
+
+AGE_BINS = [-1, 1, 3, 5, 8, 12, 18, 200]
+
+
+def add_features(df):
+    """Derived columns used by the v2 models. Pure function of each row, so no leakage."""
+    d = df.copy()
+    collected = d["collection_year"].astype(float) if "collection_year" in d else COLLECTION_YEAR
+    d["age"] = (collected - d["year"].astype(float)).clip(lower=0)
+    km = d["mileage"].astype(float)
+    d["log_km"] = np.log1p(km)
+    d["km_per_year"] = km / (d["age"] + 0.5)
+    d["age_x_logkm"] = d["age"] * d["log_km"]
+    agebin = pd.cut(d["age"], AGE_BINS, labels=False).astype("Int64").astype(str)
+    d["make_fuel"] = d["make"] + "|" + d["fuel_type"]
+    d["model_fuel"] = d["model"] + "|" + d["fuel_type"]
+    d["fuel_agebin"] = d["fuel_type"] + "|" + agebin
+    return d
+
+
+def vehicle_key(df):
+    """Signature of one physical car. Identical signatures are treated as reposts of the same
+    ad, and are always kept on the same side of every train/test split."""
+    cols = ["make", "model", "year", "mileage_text", "body_type", "transmission", "fuel_type",
+            "color", "seats", "paint", "body_condition"]
+    return pd.util.hash_pandas_object(df[cols].astype(str), index=False).astype("int64")

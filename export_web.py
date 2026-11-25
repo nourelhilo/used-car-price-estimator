@@ -19,6 +19,11 @@ OUT = PROJECT_DIR / "web"
 
 def linear_model():
     """Unpack the fitted Ridge pipeline into plain numbers."""
+    if not hasattr(BUNDLE["model"], "regressor_"):
+        raise SystemExit(
+            f"export_web.py can only export a single Ridge model, but train.py selected {BUNDLE['model_name']}.\n"
+            "The static page in web/ was left unchanged (it still runs the v1 Ridge in the browser).\n"
+            "Serve the new model with app.py (Flask), or put the JSON API behind the page.")
     regressor = BUNDLE["model"].regressor_
     columns, ridge = regressor.steps[0][1], regressor.steps[-1][1]
     if type(ridge).__name__ != "Ridge":

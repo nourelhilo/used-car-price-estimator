@@ -1,0 +1,22 @@
+experiment,ridge_weight,partner,MAE (JOD),Median % error,Within 10%,Within 15%,Within 20%,R² (log price)
+0.4 Ridge v2 + 0.6 Random forest,0.4,Random forest,2186.3269,10.913,46.8628,61.7624,72.0536,0.9107
+0.5 Ridge v2 + 0.5 Random forest,0.5,Random forest,2144.1432,10.8814,47.4545,62.0427,72.9254,0.9133
+0.6 Ridge v2 + 0.4 Random forest,0.6,Random forest,2113.2746,10.7267,47.5323,62.5097,73.6105,0.915
+0.7 Ridge v2 + 0.3 Random forest,0.7,Random forest,2095.2345,10.7606,47.3455,63.0235,73.8284,0.9159
+0.8 Ridge v2 + 0.2 Random forest,0.8,Random forest,2090.0929,10.7677,47.003,62.9145,73.9218,0.9159
+0.9 Ridge v2 + 0.1 Random forest,0.9,Random forest,2099.3885,10.9109,46.7539,62.6343,73.7662,0.9151
+1.0 Ridge v2 + 0.0 Random forest,1.0,Random forest,2123.7004,10.9994,46.3802,62.0271,73.1434,0.9135
+0.4 Ridge v2 + 0.6 Extra trees,0.4,Extra trees,2174.5596,10.947,46.9874,61.8247,72.147,0.9108
+0.5 Ridge v2 + 0.5 Extra trees,0.5,Extra trees,2137.7624,10.7838,47.6102,62.5253,72.5985,0.9133
+0.6 Ridge v2 + 0.4 Extra trees,0.6,Extra trees,2111.2101,10.6853,47.5167,62.7588,73.5015,0.915
+0.7 Ridge v2 + 0.3 Extra trees,0.7,Extra trees,2095.2998,10.7532,47.2521,62.9924,73.8907,0.9159
+0.8 Ridge v2 + 0.2 Extra trees,0.8,Extra trees,2091.9304,10.7241,47.2054,62.9768,73.8284,0.9159
+0.9 Ridge v2 + 0.1 Extra trees,0.9,Extra trees,2100.7054,10.8484,47.003,62.9768,73.7194,0.9151
+1.0 Ridge v2 + 0.0 Extra trees,1.0,Extra trees,2123.7004,10.9994,46.3802,62.0271,73.1434,0.9135
+0.4 Ridge v2 + 0.6 Gradient boosting (HGB),0.4,Gradient boosting (HGB),2175.1476,11.2951,45.5395,61.1397,72.1314,0.9139
+0.5 Ridge v2 + 0.5 Gradient boosting (HGB),0.5,Gradient boosting (HGB),2132.2777,11.017,46.3491,61.7936,72.7697,0.9157
+0.6 Ridge v2 + 0.4 Gradient boosting (HGB),0.6,Gradient boosting (HGB),2100.9388,10.9068,47.2209,62.6654,73.2212,0.9168
+0.7 Ridge v2 + 0.3 Gradient boosting (HGB),0.7,Gradient boosting (HGB),2083.8761,10.813,47.2054,63.2882,73.735,0.9171
+0.8 Ridge v2 + 0.2 Gradient boosting (HGB),0.8,Gradient boosting (HGB),2081.1423,10.7911,47.2521,63.0079,73.7662,0.9167
+0.9 Ridge v2 + 0.1 Gradient boosting (HGB),0.9,Gradient boosting (HGB),2094.5418,10.8421,46.7383,62.7121,73.4703,0.9155
+1.0 Ridge v2 + 0.0 Gradient boosting (HGB),1.0,Gradient boosting (HGB),2123.7004,10.9994,46.3802,62.0271,73.1434,0.9135
