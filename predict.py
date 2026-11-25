@@ -39,7 +39,8 @@ ACRONYMS = {"bmw", "byd", "gmc", "mg", "baic", "jac", "gac", "gt", "gr", "bz"}
 
 def nice(name):
     """'bmw x5 series' -> 'BMW X5 Series' for display."""
-    return " ".join(w.upper() if w in ACRONYMS else w.capitalize() for w in name.split())
+    return " ".join(w.upper() if w in ACRONYMS else "-".join(part.capitalize() for part in w.split("-"))
+                    for w in name.split())
 
 
 def load_bundle():

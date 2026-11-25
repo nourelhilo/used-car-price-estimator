@@ -135,6 +135,46 @@
   .empty-ads { color: var(--muted); font-size: .9rem; margin: 0; }
   .loading .price-big, .loading .strip { opacity: .5; transition: opacity .2s; }
 
+  /* ---------- market & about pages ---------- */
+  [hidden] { display: none !important; }
+  .page { grid-column: 2 / -1; display: flex; flex-direction: column; gap: 20px; padding: 10px 4px 6px; min-width: 0; }
+  .page-head h1 { margin: 2px 0 6px; font-size: clamp(1.6rem, 3vw, 2.3rem); line-height: 1.12; font-weight: 700;
+                  letter-spacing: -.02em; max-width: 30ch; text-wrap: balance; }
+  .lede { margin: 0; color: var(--muted); }
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .stat { background: var(--tile); border-radius: var(--r-md); padding: 16px 18px; }
+  .stat small { display: block; font-size: .78rem; color: var(--muted); font-weight: 500; }
+  .stat strong { display: block; font-size: 1.6rem; font-weight: 700; letter-spacing: -.02em; margin-top: 2px; white-space: nowrap; }
+  .stat strong span { font-size: .85rem; color: var(--muted); }
+  .stat em { display: block; font-style: normal; font-size: .76rem; color: var(--muted); margin-top: 2px; }
+  .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .card { background: var(--tile); border-radius: var(--r-lg); padding: 22px 24px; min-width: 0; }
+  .card.wide { grid-column: 1 / -1; }
+  .card h2 { font-size: 1.08rem; margin: 0 0 4px; }
+  .note { margin: 0 0 12px; color: var(--muted); font-size: .82rem; }
+  .note.small { margin: 10px 0 0; }
+  .note a { color: inherit; }
+  .fig { position: relative; height: 300px; }
+  .fig svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .keys { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 12px; font-size: .8rem; }
+  .keys span { display: inline-flex; align-items: center; gap: 6px; }
+  .keys i { width: 14px; height: 4px; border-radius: 99px; }
+  .bars { display: flex; flex-direction: column; gap: 9px; }
+  .bar-row { display: grid; grid-template-columns: 9.5em minmax(0, 1fr) 4.2em; gap: 10px; align-items: center; font-size: .85rem; }
+  .bl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bl em { font-style: normal; color: var(--muted); font-size: .78rem; }
+  .bt { height: 12px; background: #f0f0ea; border-radius: 99px; overflow: hidden; }
+  .bt i { display: block; height: 100%; background: var(--go); border-radius: 99px; }
+  .bv { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .steps, .limits { margin: 8px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; font-size: .9rem; }
+  .limits { padding-left: 18px; margin-bottom: 12px; }
+  .cmp { width: 100%; border-collapse: collapse; font-size: .88rem; }
+  .cmp th { text-align: left; font-size: .75rem; color: var(--muted); font-weight: 600; padding: 6px 4px; }
+  .cmp td { padding: 10px 4px; border-top: 1px solid #efefe8; }
+  .cmp .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .cmp tr.win td { font-weight: 600; }
+  .tag { font-size: .68rem; background: var(--pick); padding: 2px 8px; border-radius: 99px; margin-left: 4px; font-weight: 600; }
+
   footer { grid-column: 2 / -1; font-size: .75rem; color: var(--muted); text-align: right; margin-top: -6px; }
   footer a { color: inherit; }
 
@@ -146,8 +186,14 @@
     .rail { order: -2; }
     .dash { order: -1; }
     footer { grid-column: 1; text-align: center; }
+    .page { grid-column: 1; }
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cards { grid-template-columns: 1fr; }
   }
   @media (max-width: 520px) {
+    .bar-row { grid-template-columns: 8.6em minmax(0, 1fr) 3.8em; }
+    .stat strong { font-size: 1.3rem; }
+    .card { padding: 18px; }
     .tiles { gap: 6px; }
     .tile { font-size: .68rem; padding: 8px 2px 6px; border-radius: 14px; }
     .tile svg { width: 44px; height: 24px; }
@@ -166,14 +212,14 @@
 <div class="shell">
   <nav class="rail" aria-label="Main">
     <div class="logo" role="img" aria-label="DriveMyCar" title="DriveMyCar"><svg viewBox="30 40 140 136" aria-hidden="true"><rect x="50" y="136" width="30" height="34" rx="11" fill="#fff"/><rect x="120" y="136" width="30" height="34" rx="11" fill="#fff"/><path d="M38 112 C38 96 46 90 58 88 L68 60 C71 51 77 46 88 46 H112 C123 46 129 51 132 60 L142 88 C154 90 162 96 162 112 V138 C162 147 156 152 147 152 H53 C44 152 38 147 38 138 Z" fill="#fff"/><path d="M78 60 H122 L131 85 H69 Z" fill="#4a565b" stroke="#4a565b" stroke-width="6" stroke-linejoin="round"/><circle cx="66" cy="113" r="11" fill="#4a565b"/><circle cx="69" cy="114" r="5" fill="#fff"/><circle cx="134" cy="113" r="11" fill="#4a565b"/><circle cx="137" cy="114" r="5" fill="#fff"/><path d="M84 124 Q100 142 116 124" fill="none" stroke="#4a565b" stroke-width="8" stroke-linecap="round"/></svg></div>
-    <a href="#" aria-current="page" title="Estimate">
+    <a href="#estimate" data-view="estimate" aria-current="page" title="Estimate">
       <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="7" cy="7" r="3.2"/><circle cx="17" cy="7" r="3.2"/><circle cx="7" cy="17" r="3.2"/><circle cx="17" cy="17" r="3.2"/></svg>
     </a>
-    <a href="#similar" title="Similar ads">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
-    </a>
-    <a href="https://github.com/nourelhilo/used-car-price-estimator" title="Project on GitHub">
+    <a href="#market" data-view="market" title="Market">
       <svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="12" width="4" height="9" rx="1.5"/><rect x="10" y="7" width="4" height="14" rx="1.5"/><rect x="17" y="3" width="4" height="18" rx="1.5"/></svg>
+    </a>
+    <a href="#about" data-view="about" title="About the model">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.4" r=".6" fill="currentColor"/></svg>
     </a>
     <span class="spacer"></span>
     <div class="flag" title="Jordan" aria-hidden="true">
@@ -181,7 +227,7 @@
     </div>
   </nav>
 
-  <form class="controls" id="form" onsubmit="return false">
+  <form class="controls v-estimate" id="form" onsubmit="return false">
     <section>
       <h2>Choose a body type <span class="hint" title="Narrows the make and model lists.">i</span></h2>
       <div class="tiles" role="group" aria-label="Body type">
@@ -239,7 +285,7 @@
     </div>
   </form>
 
-  <section class="dash" id="dash" aria-live="polite" aria-label="Estimate">
+  <section class="dash v-estimate" id="dash" aria-live="polite" aria-label="Estimate">
     <div>
       <p class="eyebrow">Estimated asking price</p>
       <h1 class="car-title" id="d-model">Choose a car</h1>
@@ -255,6 +301,101 @@
     <div class="ads" id="similar">
       <h3>Similar ads from 2024</h3>
       <ol id="ads"></ol>
+    </div>
+  </section>
+
+  <section class="page" id="view-market" hidden aria-labelledby="market-title">
+    <header class="page-head">
+      <p class="eyebrow">Jordan used-car market · 2024 listings</p>
+      <h1 id="market-title">Cars lose about {{ "%.0f"|format(market.yearly_drop * 100) }}% of their asking price each year</h1>
+      <p class="lede">Based on {{ "{:,}".format(market.listings) }} cleaned ads across {{ market.makes }} makes and {{ market.models }} models.</p>
+    </header>
+    <div class="stats">
+      <div class="stat"><small>Median asking price</small><strong>{{ "{:,.0f}".format(market.median) }} <span>JOD</span></strong></div>
+      <div class="stat"><small>Middle 80% of cars</small><strong>{{ "{:,.0f}".format(market.p10 / 1000) }}k – {{ "{:,.0f}".format(market.p90 / 1000) }}k <span>JOD</span></strong></div>
+      <div class="stat"><small>Value lost per year of age</small><strong>≈ {{ "%.0f"|format(market.yearly_drop * 100) }}%</strong></div>
+      <div class="stat"><small>Ads analysed</small><strong>{{ "{:,}".format(market.listings) }}</strong></div>
+    </div>
+    <div class="cards">
+      <article class="card wide">
+        <h2>How the six most-listed models lose value</h2>
+        <p class="note">Median asking price by age in 2024. Ages with fewer than 5 ads are left out. Price axis is logarithmic.</p>
+        <div class="fig" id="curves"></div>
+        <div class="keys" id="curve-keys"></div>
+      </article>
+      <article class="card">
+        <h2>Median asking price by fuel</h2>
+        <p class="note">Electric and plug-in cars are much newer, which explains part of the gap.</p>
+        <div class="bars">
+          {% set fmax = market.fuel|map(attribute='median')|max %}
+          {% for f in market.fuel %}
+          <div class="bar-row"><span class="bl">{{ f.name|replace('Plug-in - Hybrid', 'Plug-in') }} <em>· {{ f.year }}</em></span>
+            <span class="bt"><i style="width:{{ (f.median / fmax * 100)|round(1) }}%"></i></span>
+            <span class="bv">{{ "{:,.0f}".format(f.median) }}</span></div>
+          {% endfor %}
+        </div>
+        <p class="note small">Label shows the fuel and its median model year. Values in JOD.</p>
+      </article>
+      <article class="card">
+        <h2>Most-listed makes</h2>
+        <p class="note">Number of 2024 ads in the cleaned data.</p>
+        <div class="bars">
+          {% set mmax = market.makes_top[0].n %}
+          {% for m in market.makes_top %}
+          <div class="bar-row"><span class="bl">{{ m.name }}</span>
+            <span class="bt"><i style="width:{{ (m.n / mmax * 100)|round(1) }}%"></i></span>
+            <span class="bv">{{ "{:,}".format(m.n) }}</span></div>
+          {% endfor %}
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="page" id="view-about" hidden aria-labelledby="about-title">
+    <header class="page-head">
+      <p class="eyebrow">About the estimate</p>
+      <h1 id="about-title">For a typical car, the estimate lands within {{ "%.0f"|format(about.median_pct) }}% of the asking price</h1>
+      <p class="lede">Tested on {{ "{:,}".format(about.n_test) }} ads the model never saw during training.</p>
+    </header>
+    <div class="stats">
+      <div class="stat"><small>Typical error</small><strong>{{ "%.0f"|format(about.median_pct) }}%</strong><em>vs {{ "%.0f"|format(about.base_pct) }}% guessing the median price</em></div>
+      <div class="stat"><small>Average miss</small><strong>{{ "{:,.0f}".format(about.mae) }} <span>JOD</span></strong><em>vs {{ "{:,.0f}".format(about.base_mae) }} JOD</em></div>
+      <div class="stat"><small>Within 15% of the ask</small><strong>{{ "%.0f"|format(about.within15) }}%</strong><em>of test cars</em></div>
+      <div class="stat"><small>Price range</small><strong>{{ "%+.0f"|format(about.band[0] * 100) }}% / {{ "%+.0f"|format(about.band[1] * 100) }}%</strong><em>holds 80% of similar cars</em></div>
+    </div>
+    <div class="cards">
+      <article class="card">
+        <h2>How it works</h2>
+        <ol class="steps">
+          <li><b>Collect.</b> {{ "{:,}".format(about.n_raw) }} ads from OpenSooq, Dubizzle, Motory, AutoBeeb and Dooz, scraped during 2024 (the JUCars-2024 dataset).</li>
+          <li><b>Clean.</b> Drop new cars, duplicates and impossible values. Then remove {{ "{:,}".format(about.n_flagged) }} ads whose “price” is really a down payment or a placeholder, such as 1,000 JOD for a 2023 Range Rover. That leaves {{ "{:,}".format(about.listings) }} ads.</li>
+          <li><b>Compare.</b> Four models were tested with 5-fold cross-validation. The simplest, Ridge regression, had the lowest average miss.</li>
+          <li><b>Estimate.</b> Make, model, year and mileage do most of the work. Fuel, condition and city fine-tune it.</li>
+        </ol>
+      </article>
+      <article class="card">
+        <h2>Models compared</h2>
+        <p class="note">Cross-validated on the training ads. Lower is better. The model with the lowest average miss is used; random forest was a close second.</p>
+        <table class="cmp">
+          <thead><tr><th>Model</th><th class="num">Typical error</th><th class="num">Average miss</th></tr></thead>
+          <tbody>
+          {% for m in about.cv %}
+            <tr{% if m.name == about.model_name %} class="win"{% endif %}><td>{{ m.name|replace(' (log price)', '') }}{% if m.name == about.model_name %} <span class="tag">used</span>{% endif %}</td>
+              <td class="num">{{ "%.1f"|format(m.pct) }}%</td><td class="num">{{ "{:,.0f}".format(m.mae) }} JOD</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </article>
+      <article class="card wide">
+        <h2>Know the limits</h2>
+        <ul class="limits">
+          <li><b>2024 prices.</b> The market has moved since then, especially for electric cars.</li>
+          <li><b>Asking, not selling.</b> Sellers usually accept less than they list for.</li>
+          <li><b>Rare models are rough.</b> With few ads (a red note on the estimate), it leans on the make and year.</li>
+          <li><b>Not in the data:</b> accident history, trim level, options and exact mileage (only 10,000 km bands).</li>
+        </ul>
+        <p class="note">Data: <a href="https://data.mendeley.com/datasets/ddcz486x5t/2">JUCars-2024</a> by N. Thalji, Al-Balqa' Applied University, CC BY 4.0.</p>
+      </article>
     </div>
   </section>
 
@@ -475,6 +616,49 @@ toggleGroup("fuel", "fuel");
 toggleGroup("condition", "condition");
 $("go").onclick = () => { run(); if (window.innerWidth < 980) $("dash").scrollIntoView({ behavior: "smooth" }); };
 
+// ---- pages (hash routing: #estimate, #market, #about)
+const MARKET = {{ market|tojson }};
+const COLORS = ["#4e7d66", "#4a565b", "#c9a227", "#b5644e", "#6f8fb0", "#8a6fa8"];
+function showView() {
+  const name = (location.hash || "#estimate").slice(1);
+  const view = ["estimate", "market", "about"].includes(name) ? name : "estimate";
+  document.querySelectorAll(".v-estimate").forEach((el) => el.hidden = view !== "estimate");
+  $("view-market").hidden = view !== "market";
+  $("view-about").hidden = view !== "about";
+  document.querySelectorAll(".rail a[data-view]").forEach((a) =>
+    a.dataset.view === view ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  if (view === "market") drawCurves();
+}
+window.addEventListener("hashchange", showView);
+
+function drawCurves() {
+  const box = $("curves"), W = box.clientWidth, H = box.clientHeight;
+  if (!W) return;
+  const pad = { l: 46, r: 12, t: 10, b: 30 };
+  const all = MARKET.curves.flatMap((c) => c.points);
+  const maxAge = Math.max(...all.map((p) => p[0]));
+  const lo = Math.log(Math.min(...all.map((p) => p[1])) * 0.9), hi = Math.log(Math.max(...all.map((p) => p[1])) * 1.1);
+  const x = (a) => pad.l + a / maxAge * (W - pad.l - pad.r);
+  const y = (v) => pad.t + (hi - Math.log(v)) / (hi - lo) * (H - pad.t - pad.b);
+  const ticks = [2000, 3000, 5000, 10000, 20000, 30000, 40000, 60000].filter((v) => Math.log(v) > lo && Math.log(v) < hi);
+  const narrow = W < 420;
+  let svg = ticks.map((v) => `<line x1="${pad.l}" x2="${W - pad.r}" y1="${y(v)}" y2="${y(v)}" stroke="#ecece4"/>
+    <text x="${pad.l - 8}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#6d716f">${v / 1000}k</text>`).join("");
+  for (let a = 0; a <= maxAge; a += narrow ? 10 : 5)
+    svg += `<text x="${x(a)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#6d716f">${a}${a === 0 ? "" : " yr"}</text>`;
+  MARKET.curves.forEach((c, i) => {
+    const d = c.points.map((p, k) => `${k ? "L" : "M"}${x(p[0]).toFixed(1)} ${y(p[1]).toFixed(1)}`).join(" ");
+    svg += `<path d="${d}" fill="none" stroke="${COLORS[i]}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+    svg += c.points.map((p) => `<circle cx="${x(p[0])}" cy="${y(p[1])}" r="3" fill="${COLORS[i]}"><title>${c.name}, ${p[0]} years old: ${Math.round(p[1]).toLocaleString("en-US")} JOD</title></circle>`).join("");
+  });
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Median asking price by age for the six most-listed models">${svg}</svg>`;
+}
+$("curve-keys").innerHTML = MARKET.curves.map((c, i) =>
+  `<span><i style="background:${COLORS[i]}"></i>${c.name.replace(/[<>&]/g, "")}</span>`).join("");
+const curveObserver = new ResizeObserver(() => { if (!$("view-market").hidden) drawCurves(); });
+curveObserver.observe($("curves"));
+
+showView();
 kmLabel();
 fillMakes();
 run();

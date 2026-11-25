@@ -3,6 +3,7 @@
     python app.py      then open http://127.0.0.1:8502
 """
 
+import numpy as np
 import pandas as pd
 from flask import Flask, jsonify, render_template, request
 
@@ -34,7 +35,55 @@ def catalogue():
     return out
 
 
+def market_stats():
+    """Numbers and series for the Market page, from the cleaned 2024 listings."""
+    df = LISTINGS.copy()
+    df["age"] = BUNDLE["collection_year"] - df["year"]
+    fit = df[df["age"].between(1, 20)]
+    yearly = 1 - float(np.exp(np.polyfit(fit["age"], np.log(fit["price"]), 1)[0]))
+
+    curves = []
+    for model in df["model"].value_counts().head(6).index:
+        sub = df[(df["model"] == model) & df["age"].between(0, 25)]
+        grouped = sub.groupby("age")["price"].agg(["median", "size"])
+        grouped = grouped[grouped["size"] >= 5]
+        make = sub["make"].iloc[0]
+        curves.append({"name": f"{nice(make)} {nice(model[len(make) + 1:])}",
+                       "points": [[int(a), float(m)] for a, m in grouped["median"].items()]})
+
+    fuel = (df[df["fuel_type"] != "Unknown"].groupby("fuel_type")
+            .agg(n=("price", "size"), med=("price", "median"), yr=("year", "median"))
+            .sort_values("med"))
+    makes = df["make"].value_counts().head(10)
+    cities = df[df["city"] != "Unknown"]["city"].value_counts().head(6)
+    return {
+        "listings": len(df), "makes": int(df["make"].nunique()), "models": int(df["model"].nunique()),
+        "median": float(df["price"].median()), "p10": float(df["price"].quantile(.1)),
+        "p90": float(df["price"].quantile(.9)), "yearly_drop": yearly,
+        "curves": curves,
+        "fuel": [{"name": f, "n": int(r.n), "median": float(r.med), "year": int(r.yr)}
+                 for f, r in fuel.iterrows()],
+        "makes_top": [{"name": nice(m), "n": int(n)} for m, n in makes.items()],
+        "cities": [{"name": c, "n": int(n)} for c, n in cities.items()],
+    }
+
+
+def about_stats():
+    t, b = BUNDLE["test_metrics"], BUNDLE["baseline_metrics"]
+    return {
+        "model_name": BUNDLE["model_name"], "median_pct": t["Median % error"], "mae": t["MAE (JOD)"],
+        "within15": t["Within 15%"], "r2": t["R² (log price)"], "base_pct": b["Median % error"],
+        "base_mae": b["MAE (JOD)"], "n_test": BUNDLE["n_test"], "n_raw": BUNDLE["n_raw"],
+        "n_flagged": BUNDLE["n_flagged"], "listings": len(LISTINGS),
+        "band": [float(np.exp(v) - 1) for v in BUNDLE["band"]],
+        "cv": [{"name": n, "mae": m["MAE (JOD)"], "pct": m["Median % error"]}
+               for n, m in BUNDLE["cv_metrics"].items()],
+    }
+
+
 CATALOGUE = catalogue()
+MARKET = market_stats()
+ABOUT = about_stats()
 MAKES = {m: nice(m) for m in sorted({v["make"] for v in CATALOGUE.values()})}
 
 
@@ -54,7 +103,7 @@ def index():
     return render_template(
         "index.html", catalogue=CATALOGUE, makes=MAKES, bodies=BODY_TILES, fuels=FUELS,
         conditions=CONDITIONS, cities=CITIES, year_range=BUNDLE["year_range"],
-        metrics=BUNDLE["test_metrics"],
+        metrics=BUNDLE["test_metrics"], market=MARKET, about=ABOUT,
     )
 
 

@@ -9,7 +9,7 @@ browser. The output in web/ can be opened locally or hosted on GitHub Pages.
 
 import json
 
-from app import BUNDLE, CATALOGUE, CITIES, CONDITIONS, FUELS, LISTINGS, MAKES, BODY_TILES, app
+from app import ABOUT, MARKET, BUNDLE, CATALOGUE, CITIES, CONDITIONS, FUELS, LISTINGS, MAKES, BODY_TILES, app
 from features import CATEGORICAL, MILEAGE_200K_PLUS, PROJECT_DIR
 from flask import render_template
 
@@ -63,7 +63,7 @@ def main():
         html = render_template(
             "index.html", static=True, catalogue=CATALOGUE, makes=MAKES, bodies=BODY_TILES,
             fuels=FUELS, conditions=CONDITIONS, cities=CITIES, year_range=BUNDLE["year_range"],
-            metrics=BUNDLE["test_metrics"],
+            metrics=BUNDLE["test_metrics"], market=MARKET, about=ABOUT,
         )
     (OUT / "index.html").write_text(html, encoding="utf-8")
     print(f"Wrote web/index.html and web/data.json ({(OUT / 'data.json').stat().st_size / 1e3:.0f} KB)")

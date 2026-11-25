@@ -239,6 +239,11 @@ def train(data_path):
         "choices": {c: sorted(data[c].unique()) for c in CATEGORICAL if c not in HIGH_CARDINALITY},
         "year_range": (int(data["year"].min()), int(data["year"].max())),
         "test_metrics": test[best],
+        "baseline_metrics": test["Median baseline"],
+        "cv_metrics": cv,
+        "n_test": len(X_te),
+        "n_flagged": int(flagged.sum()),
+        "n_raw": len(raw),
         "collection_year": COLLECTION_YEAR,
     }
     joblib.dump(bundle, MODEL_PATH, compress=3)
