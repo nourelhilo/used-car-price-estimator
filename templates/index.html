@@ -1,0 +1,721 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DriveMyCar · Jordan</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20200%20200%22%3E%3Crect%20width%3D%22200%22%20height%3D%22200%22%20rx%3D%2244%22%20fill%3D%22%234a565b%22/%3E%3Cg%20transform%3D%22translate%2814%208%29%20scale%28.86%29%22%3E%3Crect%20x%3D%2250%22%20y%3D%22136%22%20width%3D%2230%22%20height%3D%2234%22%20rx%3D%2211%22%20fill%3D%22%23fff%22/%3E%3Crect%20x%3D%22120%22%20y%3D%22136%22%20width%3D%2230%22%20height%3D%2234%22%20rx%3D%2211%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M38%20112%20C38%2096%2046%2090%2058%2088%20L68%2060%20C71%2051%2077%2046%2088%2046%20H112%20C123%2046%20129%2051%20132%2060%20L142%2088%20C154%2090%20162%2096%20162%20112%20V138%20C162%20147%20156%20152%20147%20152%20H53%20C44%20152%2038%20147%2038%20138%20Z%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M78%2060%20H122%20L131%2085%20H69%20Z%22%20fill%3D%22%234a565b%22%20stroke%3D%22%234a565b%22%20stroke-width%3D%226%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%2266%22%20cy%3D%22113%22%20r%3D%2211%22%20fill%3D%22%234a565b%22/%3E%3Ccircle%20cx%3D%2269%22%20cy%3D%22114%22%20r%3D%225%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%22134%22%20cy%3D%22113%22%20r%3D%2211%22%20fill%3D%22%234a565b%22/%3E%3Ccircle%20cx%3D%22137%22%20cy%3D%22114%22%20r%3D%225%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M84%20124%20Q100%20142%20116%20124%22%20fill%3D%22none%22%20stroke%3D%22%234a565b%22%20stroke-width%3D%228%22%20stroke-linecap%3D%22round%22/%3E%3C/g%3E%3C/svg%3E">
+<style>
+  :root {
+    --page: #e7eee5; --shell: #d3d3c6; --rail: #4a565b; --tile: #ffffff; --tile-off: #e2e2da;
+    --pick: #f5f39a; --ink: #23272b; --muted: #6d716f; --line: #f4f4ee;
+    --go: #4e7d66; --go-dark: #3f6956; --lime: #cfe03a; --night: #1d2a24;
+    --r-lg: 34px; --r-md: 18px; --r-sm: 14px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 16px;
+         background: var(--page); color: var(--ink);
+         font: 15px/1.4 "Poppins", ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif; }
+  button, select, input { font: inherit; color: inherit; }
+  .shell { width: 100%; max-width: 1760px; display: grid;
+           grid-template-columns: 84px minmax(0, 1fr) minmax(0, 1.02fr);
+           gap: 20px; padding: 22px; background: var(--shell); border-radius: 44px;
+           box-shadow: 0 30px 60px -30px rgba(40, 50, 40, .35); }
+
+  /* ---------- icon rail ---------- */
+  .rail { grid-row: 1 / -1; background: var(--rail); border-radius: var(--r-lg); padding: 22px 0; display: flex;
+          flex-direction: column; align-items: center; gap: 10px; }
+  .logo { width: 52px; height: 44px; color: #fff; font-weight: 800; font-size: 1.7rem; display: grid;
+          place-items: center; margin-bottom: 18px; letter-spacing: -.04em; }
+  .rail .logo svg { width: 36px; height: 35px; }
+  .rail a { width: 52px; height: 52px; display: grid; place-items: center; border-radius: 50%; color: #fff; }
+  .rail a[aria-current] { background: var(--shell); color: var(--rail); }
+  .rail a:hover:not([aria-current]) { background: rgba(255,255,255,.1); }
+  .rail svg { width: 22px; height: 22px; }
+  .rail .spacer { flex: 1; }
+  .flag { width: 40px; height: 20px; border-radius: 3px; overflow: hidden; display: block; }
+  .flag svg { display: block; width: 100%; height: 100%; }
+
+  /* ---------- left panel ---------- */
+  .controls { display: flex; flex-direction: column; gap: 22px; padding: 8px 2px 4px; min-width: 0; }
+  h2 { margin: 0 0 12px; font-size: 1.22rem; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+  .tiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+  .tile { background: var(--tile); border: 0; border-radius: var(--r-md); padding: 10px 4px 8px; cursor: pointer;
+          display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: .82rem; font-weight: 500;
+          transition: transform .12s, background .12s; }
+  .tile svg { width: 64px; height: 34px; }
+  .tile:hover { transform: translateY(-2px); }
+  .tile[aria-pressed="true"] { background: var(--pick); }
+
+  .pickers { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .field { position: relative; }
+  .field select { width: 100%; height: 50px; appearance: none; border: 0; border-radius: var(--r-md);
+                  background: var(--tile); padding: 0 40px 0 18px; font-weight: 500; cursor: pointer; }
+  .field::after { content: ""; position: absolute; right: 18px; top: 22px; width: 7px; height: 7px;
+                  border: solid var(--ink); border-width: 0 2px 2px 0; transform: rotate(45deg); pointer-events: none; }
+  .field small { position: absolute; left: 18px; top: -9px; background: var(--shell); padding: 0 6px;
+                 font-size: .7rem; color: var(--muted); border-radius: 6px; }
+
+  .head-row { display: flex; justify-content: space-between; align-items: center; }
+  .pager { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: .85rem; }
+  .pager button { border: 0; background: none; cursor: pointer; font-size: 1.1rem; color: var(--ink); padding: 2px 6px; }
+  .pager button:disabled { opacity: .25; cursor: default; }
+  .years { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+  .chip { height: 42px; border: 0; border-radius: var(--r-sm); background: var(--tile); cursor: pointer; font-weight: 500;
+          font-size: .9rem; transition: background .12s; }
+  .chip.off { background: var(--tile-off); color: #a5a8a2; }
+  .chip[aria-pressed="true"] { background: var(--pick); color: var(--ink); box-shadow: 0 0 0 6px rgba(160,160,145,.55); }
+
+  .km-row { display: flex; align-items: center; gap: 14px; }
+  .km-value { min-width: 118px; text-align: right; font-weight: 600; }
+  input[type=range] { flex: 1; appearance: none; height: 10px; border-radius: 99px; cursor: pointer;
+                      background: linear-gradient(to right, var(--go) var(--fill, 35%), var(--tile) var(--fill, 35%)); }
+  input[type=range]::-webkit-slider-thumb { appearance: none; width: 26px; height: 26px; border-radius: 50%;
+                      background: var(--pick); border: 5px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+  input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--pick);
+                      border: 5px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+
+  .opt-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .opt { display: grid; grid-template-columns: 3.6em minmax(0, 1fr); align-items: center; gap: 10px; }
+  .opt + .opt { margin-top: 7px; }
+  .opt-label { font-size: .8rem; font-weight: 600; color: var(--muted); }
+  .field.city { width: 180px; max-width: 100%; }
+  .field.city select { height: 32px; font-size: .78rem; border-radius: 10px; padding: 0 30px 0 14px; }
+  .field.city::after { top: 11px; right: 14px; width: 6px; height: 6px; }
+  .opt-row .chip { height: 32px; padding: 0 14px; font-size: .78rem; border-radius: 10px; }
+  .opt-row .chip[aria-pressed="true"] { box-shadow: 0 0 0 4px rgba(160,160,145,.55); }
+  .opt-row .field select { height: 38px; font-size: .8rem; border-radius: var(--r-sm); padding-left: 12px; }
+  .opt-row .field::after { top: 15px; right: 14px; }
+
+  .total { margin-top: auto; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding-top: 6px; }
+  .total small { display: block; font-size: .78rem; font-weight: 600; }
+  .total strong { font-size: 2rem; font-weight: 700; letter-spacing: -.02em; white-space: nowrap; }
+  .total strong span { font-size: 1rem; }
+  .go { height: 66px; flex: 0 1 230px; border: 0; border-radius: 40px; background: var(--go); color: #fff;
+        font-size: 1.15rem; font-weight: 600; cursor: pointer; transition: background .15s; }
+  .go:hover { background: var(--go-dark); }
+
+  /* ---------- result card ---------- */
+  .dash { background: var(--tile); border-radius: var(--r-lg); padding: 30px 32px; display: flex;
+          flex-direction: column; gap: 22px; min-width: 0; }
+  .eyebrow { margin: 0; font-size: .85rem; color: var(--muted); font-weight: 500; }
+  .car-title { margin: 2px 0 0; font-size: 1.5rem; font-weight: 600; letter-spacing: -.01em; }
+  .car-sub { margin: 2px 0 0; color: var(--muted); font-size: .9rem; }
+  .price-big { margin: 0; font-size: clamp(3rem, 6vw, 4.4rem); font-weight: 700; line-height: 1; letter-spacing: -.035em; }
+  .price-big span { font-size: 1.4rem; font-weight: 600; margin-left: 6px; color: var(--muted); letter-spacing: 0; }
+  .range-line { margin: 10px 0 0; font-size: 1rem; }
+  .range-line strong { white-space: nowrap; }
+
+  .strip { position: relative; height: 92px; margin: 4px 6px 0; }
+  .strip .axis { position: absolute; left: 0; right: 0; top: 38px; height: 10px; border-radius: 99px; background: #eeeee7; }
+  .strip .band { position: absolute; top: 38px; height: 10px; border-radius: 99px; background: var(--go); opacity: .9; }
+  .strip .ad { position: absolute; top: 58px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%;
+               background: var(--rail); border: 2px solid #fff; box-shadow: 0 0 0 1px var(--rail); cursor: help; }
+  .strip .est { position: absolute; top: 31px; width: 24px; height: 24px; margin-left: -12px; border-radius: 50%;
+                background: var(--pick); border: 4px solid var(--ink); }
+  .strip .est-label { position: absolute; top: 0; transform: translateX(-50%); font-size: .8rem; font-weight: 600;
+                      white-space: nowrap; background: var(--pick); padding: 2px 10px; border-radius: 99px; }
+  .strip .tick { position: absolute; top: 76px; font-size: .75rem; color: var(--muted); white-space: nowrap; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .78rem; color: var(--muted); margin: -8px 0 0; }
+  .legend i { display: inline-block; vertical-align: -1px; margin-right: 6px; }
+  .legend .l-band { width: 18px; height: 8px; border-radius: 99px; background: var(--go); }
+  .legend .l-ad { width: 10px; height: 10px; border-radius: 50%; background: var(--rail); }
+  .legend .l-est { width: 12px; height: 12px; border-radius: 50%; background: var(--pick); border: 3px solid var(--ink); }
+
+  .notes { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .notes li { font-size: .78rem; padding: 5px 12px; border-radius: 99px; background: #f1f1ea; color: var(--muted); }
+  .notes li.warn { background: #fbe9e4; color: #8e2f2f; font-weight: 600; }
+
+  .ads h3 { margin: 0 0 6px; font-size: 1.05rem; font-weight: 600; }
+  .ads ol { list-style: none; margin: 0; padding: 0; }
+  .ads li { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto auto; gap: 12px; align-items: center;
+            padding: 11px 0; border-top: 1px solid #efefe8; font-size: .9rem; }
+  .ads .y { font-weight: 600; }
+  .ads .where { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ads .p { font-weight: 600; white-space: nowrap; text-align: right; }
+  .ads .diff { font-size: .72rem; font-weight: 600; padding: 2px 8px; border-radius: 99px; min-width: 52px; text-align: center; }
+  .ads .up { background: #fbe9e4; color: #8e2f2f; }
+  .ads .down { background: #e3efe6; color: #2f5f45; }
+  .ads .same { background: #f1f1ea; color: var(--muted); }
+  .empty-ads { color: var(--muted); font-size: .9rem; margin: 0; }
+  .loading .price-big, .loading .strip { opacity: .5; transition: opacity .2s; }
+
+  /* ---------- market & about pages ---------- */
+  [hidden] { display: none !important; }
+  .page { grid-column: 2 / -1; display: flex; flex-direction: column; gap: 20px; padding: 10px 4px 6px; min-width: 0; }
+  .page-head h1 { margin: 2px 0 6px; font-size: clamp(1.6rem, 3vw, 2.3rem); line-height: 1.12; font-weight: 700;
+                  letter-spacing: -.02em; max-width: 30ch; text-wrap: balance; }
+  .lede { margin: 0; color: var(--muted); }
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .stat { background: var(--tile); border-radius: var(--r-md); padding: 16px 18px; }
+  .stat small { display: block; font-size: .78rem; color: var(--muted); font-weight: 500; }
+  .stat strong { display: block; font-size: 1.6rem; font-weight: 700; letter-spacing: -.02em; margin-top: 2px; white-space: nowrap; }
+  .stat strong span { font-size: .85rem; color: var(--muted); }
+  .stat em { display: block; font-style: normal; font-size: .76rem; color: var(--muted); margin-top: 2px; }
+  .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .card { background: var(--tile); border-radius: var(--r-lg); padding: 22px 24px; min-width: 0; }
+  .card.wide { grid-column: 1 / -1; }
+  .card h2 { font-size: 1.08rem; margin: 0 0 4px; }
+  .note { margin: 0 0 12px; color: var(--muted); font-size: .82rem; }
+  .note.small { margin: 10px 0 0; }
+  .note a { color: inherit; }
+  .fig { position: relative; height: 300px; }
+  .fig svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .keys { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 12px; font-size: .8rem; }
+  .keys span { display: inline-flex; align-items: center; gap: 6px; }
+  .keys i { width: 14px; height: 4px; border-radius: 99px; }
+  .bars { display: flex; flex-direction: column; gap: 9px; }
+  .bar-row { display: grid; grid-template-columns: 9.5em minmax(0, 1fr) 4.2em; gap: 10px; align-items: center; font-size: .85rem; }
+  .bl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bl em { font-style: normal; color: var(--muted); font-size: .78rem; }
+  .bt { height: 12px; background: #f0f0ea; border-radius: 99px; overflow: hidden; }
+  .bt i { display: block; height: 100%; background: var(--go); border-radius: 99px; }
+  .bv { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .steps, .limits { margin: 8px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; font-size: .9rem; }
+  .limits { padding-left: 18px; margin-bottom: 12px; }
+  .cmp { width: 100%; border-collapse: collapse; font-size: .88rem; }
+  .cmp th { text-align: left; font-size: .75rem; color: var(--muted); font-weight: 600; padding: 6px 4px; }
+  .cmp td { padding: 10px 4px; border-top: 1px solid #efefe8; }
+  .cmp .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .cmp tr.win td { font-weight: 600; }
+  .tag { font-size: .68rem; background: var(--pick); padding: 2px 8px; border-radius: 99px; margin-left: 4px; font-weight: 600; }
+
+  footer { grid-column: 2 / -1; font-size: .75rem; color: var(--muted); text-align: right; margin-top: -6px; }
+  footer a { color: inherit; }
+
+  @media (max-width: 980px) {
+    .shell { grid-template-columns: 1fr; border-radius: 30px; padding: 14px; }
+    .rail { flex-direction: row; padding: 10px 16px; border-radius: 24px; }
+    .rail .logo { margin: 0 8px 0 0; }
+    .rail a { width: 44px; height: 44px; }
+    .rail { order: -2; grid-row: auto; }
+    .dash { order: -1; }
+    footer { grid-column: 1; text-align: center; }
+    .page { grid-column: 1; }
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cards { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 520px) {
+    .bar-row { grid-template-columns: 8.6em minmax(0, 1fr) 3.8em; }
+    .stat strong { font-size: 1.3rem; }
+    .card { padding: 18px; }
+    .tiles { gap: 6px; }
+    .tile { font-size: .68rem; padding: 8px 2px 6px; border-radius: 14px; }
+    .tile svg { width: 44px; height: 24px; }
+    .years { gap: 6px; }
+    .chip { height: 38px; font-size: .78rem; border-radius: 11px; }
+    .dash { padding: 22px 20px; gap: 18px; }
+    .ads li { grid-template-columns: 44px minmax(0, 1fr) auto; }
+    .ads .diff { display: none; }
+    .pickers { grid-template-columns: 1fr; }
+    .total strong { font-size: 1.6rem; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <nav class="rail" aria-label="Main">
+    <div class="logo" role="img" aria-label="DriveMyCar" title="DriveMyCar"><svg viewBox="30 40 140 136" aria-hidden="true"><rect x="50" y="136" width="30" height="34" rx="11" fill="#fff"/><rect x="120" y="136" width="30" height="34" rx="11" fill="#fff"/><path d="M38 112 C38 96 46 90 58 88 L68 60 C71 51 77 46 88 46 H112 C123 46 129 51 132 60 L142 88 C154 90 162 96 162 112 V138 C162 147 156 152 147 152 H53 C44 152 38 147 38 138 Z" fill="#fff"/><path d="M78 60 H122 L131 85 H69 Z" fill="#4a565b" stroke="#4a565b" stroke-width="6" stroke-linejoin="round"/><circle cx="66" cy="113" r="11" fill="#4a565b"/><circle cx="69" cy="114" r="5" fill="#fff"/><circle cx="134" cy="113" r="11" fill="#4a565b"/><circle cx="137" cy="114" r="5" fill="#fff"/><path d="M84 124 Q100 142 116 124" fill="none" stroke="#4a565b" stroke-width="8" stroke-linecap="round"/></svg></div>
+    <a href="#estimate" data-view="estimate" aria-current="page" title="Estimate">
+      <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="7" cy="7" r="3.2"/><circle cx="17" cy="7" r="3.2"/><circle cx="7" cy="17" r="3.2"/><circle cx="17" cy="17" r="3.2"/></svg>
+    </a>
+    <a href="#market" data-view="market" title="Market">
+      <svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="12" width="4" height="9" rx="1.5"/><rect x="10" y="7" width="4" height="14" rx="1.5"/><rect x="17" y="3" width="4" height="18" rx="1.5"/></svg>
+    </a>
+    <a href="#about" data-view="about" title="About the model">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.4" r=".6" fill="currentColor"/></svg>
+    </a>
+    <span class="spacer"></span>
+    <div class="flag" title="Jordan" aria-hidden="true">
+      <svg viewBox="0 0 60 30"><rect width="60" height="10" fill="#000"/><rect y="10" width="60" height="10" fill="#fff"/><rect y="20" width="60" height="10" fill="#007a3d"/><path d="M0 0 30 15 0 30z" fill="#ce1126"/><polygon points="10.50,11.40 11.19,13.56 13.31,12.76 12.06,14.64 14.01,15.80 11.75,16.00 12.06,18.24 10.50,16.60 8.94,18.24 9.25,16.00 6.99,15.80 8.94,14.64 7.69,12.76 9.81,13.56" fill="#fff"/></svg>
+    </div>
+  </nav>
+
+  <form class="controls v-estimate" id="form" onsubmit="return false">
+    <section>
+      <h2>Choose a body type</h2>
+      <div class="tiles" role="group" aria-label="Body type">
+        <button type="button" class="tile" data-body="all" aria-pressed="true">
+          <svg viewBox="0 0 64 34"><g fill="#4a565b"><circle cx="16" cy="12" r="5"/><circle cx="32" cy="12" r="5"/><circle cx="48" cy="12" r="5"/><circle cx="24" cy="24" r="5"/><circle cx="40" cy="24" r="5"/></g></svg>All</button>
+        <button type="button" class="tile" data-body="Sedan" aria-pressed="false">
+          <svg viewBox="0 0 64 34"><path d="M4 23c0-4 2-6 7-6.5l8-6c2-1.5 4-2 7-2h10c3 0 5 1 7 2.5l7 5.5c6 .5 10 2 10 6.5V26H4z" fill="#9aa3a8"/><path d="M20 15l6-4.5h9l6 4.5z" fill="#dfe6ea"/><circle cx="16" cy="26" r="4.5" fill="#23272b"/><circle cx="48" cy="26" r="4.5" fill="#23272b"/></svg>Sedan</button>
+        <button type="button" class="tile" data-body="SUV" aria-pressed="false">
+          <svg viewBox="0 0 64 34"><path d="M5 25v-8c0-2 1-3 3-3.5l6-6.5c1-1 2-1.5 4-1.5h22c2 0 3 .5 4 1.5l7 6.5c6 .5 8 2.5 8 5V26H5z" fill="#5f6b70"/><path d="M17 13l5-5h18l5 5z" fill="#dfe6ea"/><circle cx="17" cy="26" r="5" fill="#23272b"/><circle cx="48" cy="26" r="5" fill="#23272b"/></svg>SUV</button>
+        <button type="button" class="tile" data-body="HatchBack" aria-pressed="false">
+          <svg viewBox="0 0 64 34"><path d="M7 25v-5c0-2 2-3.5 5-4l7-6.5c1.5-1.3 3-2 5-2h16c2 0 3 .5 4 2l6 9c4 .5 7 2 7 4.5V26H7z" fill="#b8a07a"/><path d="M21 15l5-5h13l4 5z" fill="#dfe6ea"/><circle cx="18" cy="26" r="4.5" fill="#23272b"/><circle cx="47" cy="26" r="4.5" fill="#23272b"/></svg>Hatchback</button>
+        <button type="button" class="tile" data-body="PickUp" aria-pressed="false">
+          <svg viewBox="0 0 64 34"><path d="M3 25v-7c0-1.5 1-2.5 3-2.5h20V9c0-1.5 1-2.5 2.5-2.5H40c1.5 0 2.5.5 3.5 1.5l6 7.5c6 .5 11 2 11 6V26H3z" fill="#c9ccce"/><path d="M30 14V9.5h9.5l4 4.5z" fill="#6f8a99"/><circle cx="14" cy="26" r="5" fill="#23272b"/><circle cx="49" cy="26" r="5" fill="#23272b"/></svg>Pickup</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>Choose make and model</h2>
+      <div class="pickers">
+        <label class="field"><small>Make</small><select id="make" aria-label="Make"></select></label>
+        <label class="field"><small>Model</small><select id="model" aria-label="Model"></select></label>
+      </div>
+    </section>
+
+    <section>
+      <div class="head-row">
+        <h2>Model year</h2>
+        <div class="pager"><button type="button" id="prev" aria-label="Earlier years">‹</button><span id="span"></span><button type="button" id="next" aria-label="Later years">›</button></div>
+      </div>
+      <div class="years" id="years" role="group" aria-label="Model year"></div>
+    </section>
+
+    <section>
+      <h2>Mileage</h2>
+      <div class="km-row">
+        <input type="range" id="km" min="0" max="200000" step="5000" value="100000" aria-label="Mileage in kilometres">
+        <span class="km-value" id="km-label"></span>
+      </div>
+    </section>
+
+    <section>
+      <h2>Optional details</h2>
+      <div class="opt">
+        <span class="opt-label" id="fuel-label">Fuel</span>
+        <div class="opt-row" id="fuel" role="group" aria-labelledby="fuel-label">
+          {% for f in fuels %}<button type="button" class="chip" data-value="{{ f }}" aria-pressed="false">{{ f|replace('Plug-in - Hybrid', 'Plug-in') }}</button>{% endfor %}
+        </div>
+      </div>
+      <div class="opt">
+        <span class="opt-label" id="cond-label">Body</span>
+        <div class="opt-row four" id="condition" role="group" aria-labelledby="cond-label">
+          {% for c in conditions %}<button type="button" class="chip" data-value="{{ c }}" aria-pressed="false">{{ c }}</button>{% endfor %}
+        </div>
+      </div>
+      <div class="opt">
+        <label class="opt-label" for="city">City</label>
+        <span class="field city"><select id="city"><option value="">Any city</option>{% for c in cities %}<option>{{ c }}</option>{% endfor %}</select></span>
+      </div>
+    </section>
+
+    <div class="total">
+      <div><small>Estimated price</small><strong id="total">— <span>JOD</span></strong></div>
+      <button type="button" class="go" id="go">Estimate</button>
+    </div>
+  </form>
+
+  <section class="dash v-estimate" id="dash" aria-live="polite" aria-label="Estimate">
+    <div>
+      <p class="eyebrow">Estimated asking price</p>
+      <h1 class="car-title" id="d-model">Choose a car</h1>
+      <p class="car-sub" id="d-sub"></p>
+    </div>
+    <div>
+      <p class="price-big" id="d-price">— <span>JOD</span></p>
+      <p class="range-line" id="d-range">Pick a model and year to see an estimate.</p>
+    </div>
+    <div class="strip" id="strip" aria-hidden="true"></div>
+    <p class="legend"><span><i class="l-est"></i>Estimate</span><span><i class="l-band"></i>80% of similar cars</span><span><i class="l-ad"></i>Real ads for this model</span></p>
+    <ul class="notes" id="notes"></ul>
+    <div class="ads" id="similar">
+      <h3>Similar ads from 2024</h3>
+      <ol id="ads"></ol>
+    </div>
+  </section>
+
+  <section class="page" id="view-market" hidden aria-labelledby="market-title">
+    <header class="page-head">
+      <p class="eyebrow">Jordan used-car market · 2024 listings</p>
+      <h1 id="market-title">Cars lose about {{ "%.0f"|format(market.yearly_drop * 100) }}% of their asking price each year</h1>
+      <p class="lede">Based on {{ "{:,}".format(market.listings) }} cleaned ads across {{ market.makes }} makes and {{ market.models }} models.</p>
+    </header>
+    <div class="stats">
+      <div class="stat"><small>Median asking price</small><strong>{{ "{:,.0f}".format(market.median) }} <span>JOD</span></strong></div>
+      <div class="stat"><small>Middle 80% of cars</small><strong>{{ "{:,.0f}".format(market.p10 / 1000) }}k – {{ "{:,.0f}".format(market.p90 / 1000) }}k <span>JOD</span></strong></div>
+      <div class="stat"><small>Value lost per year of age</small><strong>≈ {{ "%.0f"|format(market.yearly_drop * 100) }}%</strong></div>
+      <div class="stat"><small>Ads analysed</small><strong>{{ "{:,}".format(market.listings) }}</strong></div>
+    </div>
+    <div class="cards">
+      <article class="card wide">
+        <h2>How the six most-listed models lose value</h2>
+        <p class="note">Median asking price by age in 2024. Ages with fewer than 5 ads are left out. Price axis is logarithmic.</p>
+        <div class="fig" id="curves"></div>
+        <div class="keys" id="curve-keys"></div>
+      </article>
+      <article class="card">
+        <h2>Median asking price by fuel</h2>
+        <p class="note">Electric and plug-in cars are much newer, which explains part of the gap.</p>
+        <div class="bars">
+          {% set fmax = market.fuel|map(attribute='median')|max %}
+          {% for f in market.fuel %}
+          <div class="bar-row"><span class="bl">{{ f.name|replace('Plug-in - Hybrid', 'Plug-in') }} <em>· {{ f.year }}</em></span>
+            <span class="bt"><i style="width:{{ (f.median / fmax * 100)|round(1) }}%"></i></span>
+            <span class="bv">{{ "{:,.0f}".format(f.median) }}</span></div>
+          {% endfor %}
+        </div>
+        <p class="note small">Label shows the fuel and its median model year. Values in JOD.</p>
+      </article>
+      <article class="card">
+        <h2>Most-listed makes</h2>
+        <p class="note">Number of 2024 ads in the cleaned data.</p>
+        <div class="bars">
+          {% set mmax = market.makes_top[0].n %}
+          {% for m in market.makes_top %}
+          <div class="bar-row"><span class="bl">{{ m.name }}</span>
+            <span class="bt"><i style="width:{{ (m.n / mmax * 100)|round(1) }}%"></i></span>
+            <span class="bv">{{ "{:,}".format(m.n) }}</span></div>
+          {% endfor %}
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="page" id="view-about" hidden aria-labelledby="about-title">
+    <header class="page-head">
+      <p class="eyebrow">About the estimate</p>
+      <h1 id="about-title">For a typical car, the estimate lands within {{ "%.0f"|format(about.median_pct) }}% of the asking price</h1>
+      <p class="lede">Tested on {{ "{:,}".format(about.n_test) }} ads the model never saw during training.</p>
+    </header>
+    <div class="stats">
+      <div class="stat"><small>Typical error</small><strong>{{ "%.0f"|format(about.median_pct) }}%</strong><em>vs {{ "%.0f"|format(about.base_pct) }}% guessing the median price</em></div>
+      <div class="stat"><small>Average miss</small><strong>{{ "{:,.0f}".format(about.mae) }} <span>JOD</span></strong><em>vs {{ "{:,.0f}".format(about.base_mae) }} JOD</em></div>
+      <div class="stat"><small>Within 15% of the ask</small><strong>{{ "%.0f"|format(about.within15) }}%</strong><em>of test cars</em></div>
+      <div class="stat"><small>Price range</small><strong>{{ "%+.0f"|format(about.band[0] * 100) }}% / {{ "%+.0f"|format(about.band[1] * 100) }}%</strong><em>holds 80% of similar cars; wider for rare models</em></div>
+    </div>
+    <div class="cards">
+      <article class="card">
+        <h2>How it works</h2>
+        <ol class="steps">
+          <li><b>Collect.</b> {{ "{:,}".format(about.n_raw) }} ads from OpenSooq, Dubizzle, Motory, AutoBeeb and Dooz, scraped during 2024 (the JUCars-2024 dataset).</li>
+          <li><b>Clean.</b> Drop new cars, duplicates and impossible values. Then remove {{ "{:,}".format(about.n_flagged) }} ads whose “price” is really a down payment or a placeholder, such as 1,000 JOD for a 2023 Range Rover. That leaves {{ "{:,}".format(about.listings) }} ads.</li>
+          <li><b>Compare.</b> {{ about.cv|length - 1 }} models were tested with 5-fold cross-validation, keeping reposts of the same car together. This page runs {{ about.model_name }}: every make, model, fuel and body type gets its own depreciation rate.</li>
+          <li><b>Estimate.</b> Make, model, year and mileage do most of the work. Fuel, condition and city fine-tune it.</li>
+        </ol>
+      </article>
+      <article class="card">
+        <h2>Models compared</h2>
+        <p class="note">Cross-validated on the training ads. Lower is better. The tag marks the model this page runs.</p>
+        <table class="cmp">
+          <thead><tr><th>Model</th><th class="num">Typical error</th><th class="num">Average miss</th></tr></thead>
+          <tbody>
+          {% for m in about.cv %}
+            <tr{% if m.name == about.model_name %} class="win"{% endif %}><td>{{ m.name|replace(' (log price)', '') }}{% if m.name == about.model_name %} <span class="tag">used</span>{% endif %}</td>
+              <td class="num">{{ "%.1f"|format(m.pct) }}%</td><td class="num">{{ "{:,.0f}".format(m.mae) }} JOD</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </article>
+      <article class="card wide">
+        <h2>Know the limits</h2>
+        <ul class="limits">
+          <li><b>2024 prices.</b> The market has moved since then, especially for electric cars.</li>
+          <li><b>Asking, not selling.</b> Sellers usually accept less than they list for.</li>
+          <li><b>Rare models are rough.</b> With few ads (a red note on the estimate), it leans on the make and year.</li>
+          <li><b>Not in the data:</b> accident history, trim level, options and exact mileage (only 10,000 km bands).</li>
+        </ul>
+        <p class="note">Data: <a href="https://data.mendeley.com/datasets/ddcz486x5t/2">JUCars-2024</a> by N. Thalji, Al-Balqa' Applied University, CC BY 4.0.</p>
+      </article>
+    </div>
+  </section>
+
+  <footer>
+    On cars it had not seen, the model was within {{ "%.0f"|format(metrics["Median % error"]) }}% of the asking price for a typical car.
+    Data: <a href="https://data.mendeley.com/datasets/ddcz486x5t/2">JUCars-2024</a> (CC BY 4.0).
+  </footer>
+</div>
+
+<script>
+const CATALOGUE = {{ catalogue|tojson }};
+const MAKES = {{ makes|tojson }};
+const [MIN_YEAR, MAX_YEAR] = {{ year_range|list|tojson }};
+const PAGE = 18;
+const $ = (id) => document.getElementById(id);
+const fmt = (n) => Math.round(n / 100) * 100;
+const money = (n) => fmt(n).toLocaleString("en-US");
+const kmShort = (s) => {           // "100,000 - 109,999" -> "100–110k", "200,000+" stays
+  const m = String(s).replace(/,/g, "").match(/^(\d+)\s*-\s*(\d+)$/);
+  return m ? `${Math.round(m[1] / 1000)}–${Math.round((+m[2] + 1) / 1000)}k` : s;
+};
+const short = (n) => n >= 1000 ? (n / 1000).toFixed(n >= 10000 ? 0 : 1) + "k" : String(Math.round(n));
+
+const state = { body: "all", make: "toyota", model: "toyota prius", year: 2018, km: 100000,
+                fuel: null, condition: null, city: "", pageEnd: 2025 };
+
+function modelsFor(make) {
+  return Object.entries(CATALOGUE)
+    .filter(([, m]) => m.make === make && (state.body === "all" || m.body === state.body))
+    .sort((a, b) => b[1].ads - a[1].ads);
+}
+
+function fillMakes() {
+  const makes = Object.keys(MAKES).filter((mk) => modelsFor(mk).length);
+  if (!makes.includes(state.make)) state.make = makes.includes("toyota") ? "toyota" : makes[0];
+  $("make").replaceChildren(...makes.map((mk) => new Option(MAKES[mk], mk, false, mk === state.make)));
+  fillModels();
+}
+
+function fillModels() {
+  const models = modelsFor(state.make);
+  if (!models.some(([k]) => k === state.model)) state.model = models[0][0];
+  $("model").replaceChildren(...models.map(([k, m]) =>
+    new Option(`${m.name}  ·  ${m.ads} ads`, k, false, k === state.model)));
+  const years = CATALOGUE[state.model].years;
+  if (!years.includes(state.year)) state.year = years[Math.floor(years.length / 2)];
+  state.pageEnd = Math.min(MAX_YEAR, Math.max(state.year + 2, MIN_YEAR + PAGE - 1));
+  fillYears();
+}
+
+function fillYears() {
+  const have = new Set(CATALOGUE[state.model].years);
+  const start = state.pageEnd - PAGE + 1;
+  const chips = [];
+  for (let y = start; y <= state.pageEnd; y++) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "chip" + (have.has(y) ? "" : " off"); b.textContent = y;
+    b.setAttribute("aria-pressed", y === state.year);
+    if (!have.has(y)) b.title = "No ads for this year; the estimate will lean on nearby years.";
+    b.onclick = () => { state.year = y; fillYears(); update(); };
+    chips.push(b);
+  }
+  $("years").replaceChildren(...chips);
+  $("span").textContent = `${start} – ${state.pageEnd}`;
+  $("prev").disabled = start <= MIN_YEAR;
+  $("next").disabled = state.pageEnd >= MAX_YEAR;
+}
+
+function kmLabel() {
+  const r = $("km");
+  r.style.setProperty("--fill", (r.value / r.max * 100) + "%");
+  $("km-label").textContent = +r.value >= 200000 ? "200,000+ km" : (+r.value).toLocaleString("en-US") + " km";
+}
+
+function toggleGroup(groupId, key) {
+  $(groupId).querySelectorAll(".chip").forEach((chip) => chip.onclick = () => {
+    state[key] = state[key] === chip.dataset.value ? null : chip.dataset.value;
+    $(groupId).querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", c.dataset.value === state[key]));
+    update();
+  });
+}
+
+{% if static %}
+// Static build: Ridge v2's coefficients are loaded from data.json and applied here, exactly as
+// export_web.formula() does in Python (checked against the scikit-learn model at export time).
+let DATA = null;
+const AGE_BINS = [-1, 1, 3, 5, 8, 12, 18, 200];
+function ageBin(age) {
+  for (let i = 0; i < AGE_BINS.length - 1; i++) if (AGE_BINS[i] < age && age <= AGE_BINS[i + 1]) return String(i);
+  return "<NA>";
+}
+function reliability(M, ads, year) {
+  // Same rules as reliability.Catalogue.assess, from the same cleaned ads.
+  const n = ads.length, near = ads.filter((a) => Math.abs(a[0] - year) <= M.near_years).length;
+  const ys = ads.map((a) => a[0]), inRange = n > 0 && Math.min(...ys) <= year && year <= Math.max(...ys);
+  const [lo, hi] = M.year_range;
+  if (!n || year < lo || year > hi) return { level: "low", n, near };
+  if (n >= 50 && near >= 10 && inRange) return { level: "high", n, near };
+  if (n >= 10 && near >= 3 && (inRange || near >= 10)) return { level: "medium", n, near };
+  return { level: "low", n, near };
+}
+async function getEstimate(b) {
+  DATA = DATA || await (await fetch("data.json?v={{ about.data_version }}")).json();
+  const M = DATA.model, info = CATALOGUE[b.model], f = DATA.fill[b.model];
+  const cat = (col, v) => M.cat[col][v] ?? 0;
+  const slope = (col, v) => M.slope[col].known[v] ?? M.slope[col].other;
+  const plus = b.plus || b.mileage >= 200000;
+  const age = Math.max(0, M.collection_year - b.year);
+  let km = b.plus ? M.plus_km : b.mileage;
+  if (km < 200000) {
+    // Same as features.clean_mileage: snap to the data's 10,000 km bands (0 km -> the 0-9,999 band).
+    km = Math.floor(km / M.band_km) * M.band_km + (M.band_km - 1);
+  }
+  // Details the user gave use their own weight; the rest take this model's typical mix (see predict.estimate).
+  let z = M.intercept + cat("make", info.make) + cat("model", b.model) + f.fixed;
+  z += b.condition ? cat("body_condition", b.condition) : f.condition;
+  z += b.city ? cat("city", b.city) : f.city;
+  const za = (col) => (age - M.slope[col].mu) / M.slope[col].sd;
+  z += slope("make", info.make) * za("make") + slope("model", b.model) * za("model") + f.body_slope * za("body_type");
+  const fuels = b.fuel ? { [b.fuel]: 1 } : f.fuel;
+  for (const [fu, w] of Object.entries(fuels)) {
+    z += w * (cat("fuel_type", fu) + cat("make_fuel", `${info.make}|${fu}`) + cat("model_fuel", `${b.model}|${fu}`)
+              + cat("fuel_agebin", `${fu}|${ageBin(age)}`) + slope("fuel_type", fu) * za("fuel_type"));
+  }
+  // Mileage terms. Like models.MonotoneInMileage, also price every higher band and 200,000+ and keep
+  // the highest, so the estimate never rises with mileage.
+  const mileTerm = (k, p) => {
+    const logKm = Math.log1p(k);
+    const values = { year: b.year, mileage: k, mileage_200k_plus: p, log_km: logKm,
+                     km_per_year: k / (age + 0.5), age_x_logkm: age * logKm, collection_year: M.collection_year };
+    let t = 0;
+    for (const [col, x] of Object.entries(values)) t += M.num[col].coef * (x - M.num[col].mean) / M.num[col].scale;
+    return t;
+  };
+  let best = mileTerm(km, plus ? 1 : 0);
+  if (!plus) {
+    for (let band = km; band < 200000; band += M.band_km) best = Math.max(best, mileTerm(band, 0));
+    best = Math.max(best, mileTerm(M.plus_km, 1));
+  }
+  z += best;
+  const price = Math.exp(z);
+  const ads = DATA.ads[b.model] || [];
+  const rel = reliability(M, ads, b.year);
+  const [blo, bhi] = M.bands[rel.level];
+  const notes = [];
+  const [lo, hi] = M.year_range;
+  if (b.year < lo || b.year > hi) notes.push(`Year is outside the training data (${lo}–${hi}), so treat this as a rough guess.`);
+  notes.push(`Reliability: ${rel.level} (${rel.n} ads of this model, ${rel.near} within ${M.near_years} model years).`);
+  notes.push(`Based on ${M.collection_year} advertised prices. Today's asks and sale prices may differ.`);
+  const similar = ads
+    .map(([year, k, p, text, city, priceAd]) => ({ year, k, km: text, city, price: priceAd }))
+    .sort((a, c) => Math.abs(a.year - b.year) - Math.abs(c.year - b.year) || Math.abs(a.k - km) - Math.abs(c.k - km))
+    .slice(0, 8);
+  return { price, low: price * Math.exp(blo), high: price * Math.exp(bhi), notes, reliability: rel.level,
+           title: `${MAKES[info.make]} ${info.name}`, year: b.year, similar, ads: info.ads };
+}
+{% else %}
+async function getEstimate(body) {
+  const res = await fetch("/api/estimate", { method: "POST", headers: { "Content-Type": "application/json" },
+                                             body: JSON.stringify(body) });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error);
+  return data;
+}
+{% endif %}
+
+let timer, seq = 0;
+function update() {
+  clearTimeout(timer);
+  timer = setTimeout(run, 180);
+}
+
+async function run() {
+  const mine = ++seq;
+  $("dash").classList.add("loading");
+  const body = { model: state.model, year: state.year, mileage: +state.km, plus: +state.km >= 200000,
+                 fuel: state.fuel, condition: state.condition, city: state.city };
+  try {
+    const data = await getEstimate(body);
+    if (mine !== seq) return;
+    render(data);
+  } catch (err) {
+    $("d-range").textContent = err.message || "Could not reach the estimator.";
+  } finally {
+    if (mine === seq) $("dash").classList.remove("loading");
+  }
+}
+
+function render(d) {
+  const kmText = state.km >= 200000 ? "200,000+ km" : (+state.km).toLocaleString("en-US") + " km";
+  $("d-model").textContent = `${d.year} ${d.title}`;
+  $("d-sub").textContent = [kmText, state.fuel, state.condition && state.condition + " body", state.city]
+    .filter(Boolean).join(" · ");
+  $("d-price").innerHTML = `${money(d.price)} <span>JOD</span>`;
+  $("total").innerHTML = `${money(d.price)} <span>JOD</span>`;
+  $("d-range").innerHTML = `Similar cars usually list for <strong>${money(d.low)} – ${money(d.high)} JOD</strong>`;
+
+  // Price strip: 80% band, the estimate, and each similar real ad on one scale.
+  // Ads far from the estimate (typos, placeholders) stay in the list but off the strip.
+  const usual = (a) => a.price >= d.price * 0.4 && a.price <= d.price * 2.5;
+  const prices = d.similar.filter(usual).map((a) => a.price);
+  const lo = Math.min(d.low, ...prices) * 0.92, hi = Math.max(d.high, ...prices) * 1.06;
+  const pos = (v) => ((v - lo) / (hi - lo) * 100).toFixed(2) + "%";
+  const strip = $("strip");
+  strip.innerHTML = `<div class="axis"></div>
+    <div class="band" style="left:${pos(d.low)};width:calc(${pos(d.high)} - ${pos(d.low)})"></div>
+    <span class="tick" style="left:0">${short(lo)}</span>
+    <span class="tick" style="right:0">${short(hi)}</span>
+    <span class="est-label" style="left:${pos(d.price)}">${short(d.price)}</span>
+    <div class="est" style="left:${pos(d.price)}"></div>`;
+  d.similar.filter(usual).forEach((a) => {
+    const dot = document.createElement("div");
+    dot.className = "ad"; dot.style.left = pos(a.price);
+    dot.title = `${a.year} · ${kmShort(a.km)} km${a.city ? " · " + a.city : ""} · ${a.price.toLocaleString("en-US")} JOD`;
+    strip.append(dot);
+  });
+
+  $("notes").replaceChildren(...d.notes.map((n) => {
+    const li = document.createElement("li");
+    li.textContent = n;
+    if (/Only \d+ ads|outside the training/.test(n)) li.className = "warn";
+    return li;
+  }));
+
+  if (!d.similar.length) {
+    $("ads").innerHTML = '<p class="empty-ads">No ads for this model in the data.</p>';
+    return;
+  }
+  $("ads").replaceChildren(...d.similar.slice(0, 6).map((a) => {
+    const li = document.createElement("li");
+    const diff = (a.price / d.price - 1) * 100;
+    const odd = !usual(a);
+    const cls = odd || Math.abs(diff) < 5 ? "same" : diff > 0 ? "up" : "down";
+    const label = odd ? "unusual" : Math.abs(diff) < 5 ? "≈ est." : `${diff > 0 ? "+" : "−"}${Math.abs(diff).toFixed(0)}%`;
+    if (odd) li.title = "Far from similar cars; possibly a typo or placeholder price in the ad.";
+    li.innerHTML = `<span class="y"></span><span class="where"></span><span class="diff ${cls}"></span><span class="p"></span>`;
+    li.querySelector(".y").textContent = a.year;
+    li.querySelector(".where").textContent = `${kmShort(a.km)} km${a.city ? " · " + a.city : ""}`;
+    li.querySelector(".diff").textContent = label;
+    li.querySelector(".p").textContent = a.price.toLocaleString("en-US") + " JOD";
+    return li;
+  }));
+}
+
+
+// ---- wire up
+document.querySelectorAll(".tile").forEach((tile) => tile.onclick = () => {
+  state.body = tile.dataset.body;
+  document.querySelectorAll(".tile").forEach((t) => t.setAttribute("aria-pressed", t === tile));
+  fillMakes(); update();
+});
+$("make").onchange = (e) => { state.make = e.target.value; fillModels(); update(); };
+$("model").onchange = (e) => { state.model = e.target.value; fillModels(); update(); };
+$("prev").onclick = () => { state.pageEnd = Math.max(MIN_YEAR + PAGE - 1, state.pageEnd - PAGE); fillYears(); };
+$("next").onclick = () => { state.pageEnd = Math.min(MAX_YEAR, state.pageEnd + PAGE); fillYears(); };
+$("km").oninput = (e) => { state.km = e.target.value; kmLabel(); update(); };
+$("city").onchange = (e) => { state.city = e.target.value; update(); };
+toggleGroup("fuel", "fuel");
+toggleGroup("condition", "condition");
+$("go").onclick = () => { run(); if (window.innerWidth < 980) $("dash").scrollIntoView({ behavior: "smooth" }); };
+
+// ---- pages (hash routing: #estimate, #market, #about)
+const MARKET = {{ market|tojson }};
+const COLORS = ["#4e7d66", "#4a565b", "#c9a227", "#b5644e", "#6f8fb0", "#8a6fa8"];
+function showView() {
+  const name = (location.hash || "#estimate").slice(1);
+  const view = ["estimate", "market", "about"].includes(name) ? name : "estimate";
+  document.querySelectorAll(".v-estimate").forEach((el) => el.hidden = view !== "estimate");
+  $("view-market").hidden = view !== "market";
+  $("view-about").hidden = view !== "about";
+  document.querySelectorAll(".rail a[data-view]").forEach((a) =>
+    a.dataset.view === view ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  if (view === "market") drawCurves();
+}
+window.addEventListener("hashchange", showView);
+
+function drawCurves() {
+  const box = $("curves"), W = box.clientWidth, H = box.clientHeight;
+  if (!W) return;
+  const pad = { l: 46, r: 12, t: 10, b: 30 };
+  const all = MARKET.curves.flatMap((c) => c.points);
+  const maxAge = Math.max(...all.map((p) => p[0]));
+  const lo = Math.log(Math.min(...all.map((p) => p[1])) * 0.9), hi = Math.log(Math.max(...all.map((p) => p[1])) * 1.1);
+  const x = (a) => pad.l + a / maxAge * (W - pad.l - pad.r);
+  const y = (v) => pad.t + (hi - Math.log(v)) / (hi - lo) * (H - pad.t - pad.b);
+  const ticks = [2000, 3000, 5000, 10000, 20000, 30000, 40000, 60000].filter((v) => Math.log(v) > lo && Math.log(v) < hi);
+  const narrow = W < 420;
+  let svg = ticks.map((v) => `<line x1="${pad.l}" x2="${W - pad.r}" y1="${y(v)}" y2="${y(v)}" stroke="#ecece4"/>
+    <text x="${pad.l - 8}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#6d716f">${v / 1000}k</text>`).join("");
+  for (let a = 0; a <= maxAge; a += narrow ? 10 : 5)
+    svg += `<text x="${x(a)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#6d716f">${a}${a === 0 ? "" : " yr"}</text>`;
+  MARKET.curves.forEach((c, i) => {
+    const d = c.points.map((p, k) => `${k ? "L" : "M"}${x(p[0]).toFixed(1)} ${y(p[1]).toFixed(1)}`).join(" ");
+    svg += `<path d="${d}" fill="none" stroke="${COLORS[i]}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+    svg += c.points.map((p) => `<circle cx="${x(p[0])}" cy="${y(p[1])}" r="3" fill="${COLORS[i]}"><title>${c.name}, ${p[0]} years old: ${Math.round(p[1]).toLocaleString("en-US")} JOD</title></circle>`).join("");
+  });
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Median asking price by age for the six most-listed models">${svg}</svg>`;
+}
+$("curve-keys").innerHTML = MARKET.curves.map((c, i) =>
+  `<span><i style="background:${COLORS[i]}"></i>${c.name.replace(/[<>&]/g, "")}</span>`).join("");
+const curveObserver = new ResizeObserver(() => { if (!$("view-market").hidden) drawCurves(); });
+curveObserver.observe($("curves"));
+
+showView();
+kmLabel();
+fillMakes();
+run();
+</script>
+</body>
+</html>
